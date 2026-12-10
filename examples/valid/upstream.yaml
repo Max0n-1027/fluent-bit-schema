@@ -1,0 +1,12 @@
+upstream_servers:
+  - name: forward-balancing
+    nodes:
+      - name: node-1
+        host: 127.0.0.1
+        port: 43000
+      - name: node-2
+        host: 127.0.0.1
+        port: 44000
+        tls: true
+        tls.verify: true
+        shared_key: secret

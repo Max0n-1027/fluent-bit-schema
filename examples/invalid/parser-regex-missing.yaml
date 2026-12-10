@@ -1,0 +1,5 @@
+# expect-error: /parsers/0
+# fluent-bit: dry-run-error
+parsers:
+  - name: p
+    format: regex

@@ -1,0 +1,18 @@
+# expect-error: /pipeline/inputs/0/processors/logs/0/condition
+# fluent-bit: dry-run-error (in / not_in の配列は文字列のみ)
+pipeline:
+  inputs:
+    - name: dummy
+      processors:
+        logs:
+          - name: content_modifier
+            action: delete
+            key: foo
+            condition:
+              rules:
+                - field: $code
+                  op: in
+                  value: [500, 502]
+  outputs:
+    - name: null
+      match: "*"

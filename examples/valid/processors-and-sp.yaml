@@ -1,0 +1,69 @@
+service:
+  flush: 1
+  telemetry:
+    metrics:
+      logs:
+        tag_records:
+          enabled: true
+          max_series: 100
+stream_processor:
+  - name: errors
+    exec: "CREATE STREAM errors WITH (tag='errors') AS SELECT * FROM TAG:'app';"
+pipeline:
+  inputs:
+    - name: dummy
+      tag: app
+      dummy: '{"level": "error", "message": "boom"}'
+      processors:
+        logs:
+          - name: grep
+            regex: level error
+          - name: content_modifier
+            action: hash
+            key: message
+          - name: sql
+            query: "SELECT level, message FROM STREAM;"
+    - name: fluentbit_metrics
+      tag: metrics
+      scrape_interval: 5s
+      processors:
+        metrics:
+          - name: labels
+            insert:
+              - env prod
+              - team platform
+            delete: unused
+  filters:
+    - name: record_modifier
+      match: app
+      record:
+        - hostname ${HOSTNAME}
+        - service demo
+      remove_key: [unused1, unused2]
+    - name: modify
+      match: app
+      rename:
+        - level severity
+      condition:
+        - Key_exists level
+  outputs:
+    - name: stdout
+      match: app
+      format: json_lines
+      json_date_format: iso8601
+    - name: http
+      match: metrics
+      host: 127.0.0.1
+      port: 9880
+      header:
+        - X-Env prod
+        - X-Team platform
+      compress: gzip
+      retry_limit: no_retries
+      storage.total_limit_size: 1G
+      net.connect_timeout: 5
+      processors:
+        metrics:
+          - name: metrics_selector
+            metric_name: /fluentbit_input/
+            action: include

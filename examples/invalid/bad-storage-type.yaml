@@ -1,0 +1,9 @@
+# expect-error: /pipeline/inputs/0/storage.type
+# fluent-bit: dry-run-error
+pipeline:
+  inputs:
+    - name: cpu
+      storage.type: disk
+  outputs:
+    - name: null
+      match: "*"

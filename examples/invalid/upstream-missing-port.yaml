@@ -1,0 +1,7 @@
+# expect-error: /upstream_servers/0/nodes/0
+# fluent-bit: not-checked (upstream ファイルは参照する出力の初期化時に読まれる)
+upstream_servers:
+  - name: g
+    nodes:
+      - name: n1
+        host: 127.0.0.1

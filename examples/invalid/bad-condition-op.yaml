@@ -1,0 +1,18 @@
+# expect-error: /pipeline/outputs/0/processors/logs/0/condition
+# fluent-bit: dry-run-error
+pipeline:
+  inputs:
+    - name: dummy
+  outputs:
+    - name: stdout
+      match: "*"
+      processors:
+        logs:
+          - name: content_modifier
+            action: delete
+            key: foo
+            condition:
+              rules:
+                - field: $a
+                  op: equals
+                  value: "1"

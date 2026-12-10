@@ -1,0 +1,6 @@
+# expect-error: /parsers/0
+# fluent-bit: accepted (未知のパーサーキーは黙って無視される)
+parsers:
+  - name: p
+    format: json
+    tme_key: time

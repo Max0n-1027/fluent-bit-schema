@@ -1,0 +1,4 @@
+# expect-error: (root)
+# fluent-bit: accepted (警告 "unknown configuration section" を出して無視する)
+srvice:
+  flush: 1

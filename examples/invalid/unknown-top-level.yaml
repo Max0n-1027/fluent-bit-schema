@@ -1,0 +1,4 @@
+# expect-error: (root)
+# fluent-bit: dry-run-error (未知セクションの中にリストがあると YAML の解析エラーになる)
+pipline:
+  inputs: []

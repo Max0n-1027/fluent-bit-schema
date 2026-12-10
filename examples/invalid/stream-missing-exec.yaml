@@ -1,0 +1,4 @@
+# expect-error: /stream_processor/0
+# fluent-bit: runtime-error
+stream_processor:
+  - name: task1

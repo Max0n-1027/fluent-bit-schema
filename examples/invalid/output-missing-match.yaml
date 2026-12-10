@@ -1,0 +1,7 @@
+# expect-error: /pipeline/outputs/0
+# fluent-bit: accepted (match のない出力には何も流れない)
+pipeline:
+  inputs:
+    - name: dummy
+  outputs:
+    - name: stdout

@@ -1,0 +1,9 @@
+# expect-error: /multiline_parsers/0/type
+# fluent-bit: dry-run-error
+multiline_parsers:
+  - name: m
+    type: startswith
+    rules:
+      - state: start_state
+        regex: "/^a/"
+        next_state: start_state

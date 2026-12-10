@@ -1,0 +1,8 @@
+# expect-error: /service/telemetry/metrics/logs/tag_records
+# fluent-bit: dry-run-error
+service:
+  telemetry:
+    metrics:
+      logs:
+        tag_records:
+          enable: true

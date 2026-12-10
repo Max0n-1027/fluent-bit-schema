@@ -1,0 +1,15 @@
+# expect-error: /pipeline/inputs/0/processors/logs/0
+# fluent-bit: dry-run-error
+pipeline:
+  inputs:
+    - name: dummy
+      processors:
+        logs:
+          - name: content_modifier
+            action: insert
+            key: a
+            value: b
+            foo: 1
+  outputs:
+    - name: null
+      match: "*"

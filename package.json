@@ -1,0 +1,25 @@
+{
+  "name": "fluent-bit-schema",
+  "version": "0.1.0",
+  "private": true,
+  "description": "JSON Schema for Fluent Bit YAML configuration files (generated from fluent-bit -J)",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/Max0n-1027/fluent-bit-schema.git"
+  },
+  "type": "module",
+  "scripts": {
+    "probe": "node scripts/probe-fluent-bit.mjs",
+    "generate": "node scripts/generate-schema.mjs",
+    "test": "node --test test/schema.test.mjs test/fluent-bit.test.mjs",
+    "check": "npm run generate && git diff --exit-code -- fluent-bit.schema.json && npm test"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "devDependencies": {
+    "ajv": "^8.17.1",
+    "yaml": "^2.8.1"
+  }
+}

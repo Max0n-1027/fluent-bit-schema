@@ -1,0 +1,3 @@
+# expect-error: /includes
+# fluent-bit: dry-run-error
+includes: other.yaml

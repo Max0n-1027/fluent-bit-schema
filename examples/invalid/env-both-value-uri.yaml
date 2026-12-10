@@ -1,0 +1,6 @@
+# expect-error: /env
+# fluent-bit: accepted (value と uri の両方があっても起動する。ドキュメント上は排他)
+env:
+  - name: A
+    value: x
+    uri: file:///etc/hostname

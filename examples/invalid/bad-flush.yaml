@@ -1,0 +1,4 @@
+# expect-error: /service/flush
+# fluent-bit: dry-run-error
+service:
+  flush: fast

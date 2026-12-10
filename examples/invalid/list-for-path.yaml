@@ -1,0 +1,9 @@
+# expect-error: /pipeline/inputs/0/path
+# fluent-bit: dry-run-error (複数パスはカンマ区切りの文字列で書く)
+pipeline:
+  inputs:
+    - name: tail
+      path: [/var/log/a.log, /var/log/b.log]
+  outputs:
+    - name: null
+      match: "*"

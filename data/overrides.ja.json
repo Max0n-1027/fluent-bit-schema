@@ -1,0 +1,4147 @@
+{
+  "$comment": "手書きの日本語説明・補完候補。プロパティの存在と型は data/fluent-bit-<version>.plugins.json（fluent-bit -J）が正となる。enum は補完候補で、strictEnum: true のものだけ値を制限する（test/fluent-bit.test.mjs で実機確認）。required は実機で未指定時にエラーになることを確認したもの。",
+  "common": {
+    "inputs": {
+      "tag": {
+        "description": "このインプットで生成されるレコードのタグ（省略時は <プラグイン名>.<連番>）"
+      },
+      "alias": {
+        "description": "メトリクス等で使われるインスタンス名"
+      },
+      "log_level": {
+        "description": "このプラグインのログレベル（省略時は service.log_level）"
+      },
+      "log_suppress_interval": {
+        "description": "同一ログメッセージを抑制する間隔"
+      },
+      "mem_buf_limit": {
+        "description": "メモリバッファの上限。超過するとインプットを一時停止する"
+      },
+      "storage.type": {
+        "description": "バッファの保存方式"
+      },
+      "storage.pause_on_chunks_overlimit": {
+        "description": "チャンク数上限超過時にインプットを一時停止する"
+      },
+      "threaded": {
+        "description": "専用スレッドでインプットを実行する"
+      },
+      "routable": {
+        "description": "このインプットのデータをルーティング対象にする"
+      },
+      "parser": {
+        "description": "適用するパーサー名（対応プラグインのみ）"
+      },
+      "rate_window": {
+        "description": "レート制御の計測ウィンドウ (5.1+)"
+      },
+      "rate_gate": {
+        "description": "レート制御ゲートを有効化する (5.1+)"
+      },
+      "rate_gate.max_bytes": {
+        "description": "ウィンドウあたり最大バイト数（0 で無制限）"
+      },
+      "rate_gate.max_records": {
+        "description": "ウィンドウあたり最大レコード数（0 で無制限）"
+      },
+      "rate_gate.backpressure": {
+        "description": "上限到達時にバックプレッシャーをかける"
+      },
+      "rate_gate.resume_ratio": {
+        "description": "再開しきい値（0 より大きく 1 以下）"
+      },
+      "http_server.http2": {
+        "description": "HTTP/2 を有効化する"
+      },
+      "http_server.buffer_max_size": {
+        "description": "リクエストバッファの最大サイズ"
+      },
+      "http_server.buffer_chunk_size": {
+        "description": "リクエストバッファの割り当て単位"
+      },
+      "http_server.max_decoded_body_size": {
+        "description": "展開後ボディの最大サイズ (5.2+)"
+      },
+      "http_server.http1_max_header_size": {
+        "description": "HTTP/1 ヘッダの最大サイズ (5.2+)"
+      },
+      "http_server.max_connections": {
+        "description": "最大同時接続数（0 で無制限）"
+      },
+      "http_server.workers": {
+        "description": "HTTP ワーカー数"
+      },
+      "http_server.idle_timeout": {
+        "description": "アイドルタイムアウト（0 で無効）"
+      },
+      "http_server.ingress_queue_event_limit": {
+        "description": "取り込みキューのイベント上限"
+      },
+      "http_server.ingress_queue_byte_limit": {
+        "description": "取り込みキューのバイト上限"
+      },
+      "http2": {
+        "description": "HTTP/2 を有効化する（旧名）"
+      },
+      "buffer_max_size": {
+        "description": "リクエストバッファの最大サイズ（旧名）"
+      },
+      "buffer_chunk_size": {
+        "description": "リクエストバッファの割り当て単位（旧名）"
+      }
+    },
+    "filters": {
+      "match": {
+        "description": "対象タグのパターン（* ワイルドカード可、大文字小文字を区別）"
+      },
+      "match_regex": {
+        "description": "対象タグの正規表現。match と両方指定した場合はこちらが優先"
+      },
+      "alias": {
+        "description": "メトリクス等で使われるインスタンス名"
+      },
+      "log_level": {
+        "description": "このプラグインのログレベル"
+      },
+      "log_suppress_interval": {
+        "description": "同一ログメッセージを抑制する間隔"
+      }
+    },
+    "outputs": {
+      "match": {
+        "description": "対象タグのパターン（* ワイルドカード可、大文字小文字を区別）"
+      },
+      "match_regex": {
+        "description": "対象タグの正規表現。match と両方指定した場合はこちらが優先"
+      },
+      "alias": {
+        "description": "メトリクス等で使われるインスタンス名"
+      },
+      "log_level": {
+        "description": "このプラグインのログレベル"
+      },
+      "log_suppress_interval": {
+        "description": "同一ログメッセージを抑制する間隔"
+      },
+      "retry_limit": {
+        "description": "リトライ回数上限。no_limits / false で無制限、no_retries でリトライしない"
+      },
+      "workers": {
+        "description": "出力ワーカースレッド数"
+      },
+      "upstream": {
+        "description": "ロードバランス用 upstream_servers 定義ファイルのパス"
+      },
+      "oauth2.enable": {
+        "description": "OAuth2 クライアント認証を有効化する"
+      },
+      "oauth2.token_url": {
+        "description": "トークンエンドポイント URL"
+      },
+      "oauth2.client_id": {
+        "description": "クライアント ID"
+      },
+      "oauth2.client_secret": {
+        "description": "クライアントシークレット"
+      },
+      "oauth2.scope": {
+        "description": "スコープ"
+      },
+      "oauth2.audience": {
+        "description": "audience"
+      },
+      "oauth2.resource": {
+        "description": "resource"
+      },
+      "oauth2.auth_method": {
+        "description": "クライアント認証方式",
+        "enum": [
+          "basic",
+          "post",
+          "private_key_jwt"
+        ]
+      },
+      "oauth2.jwt_key_file": {
+        "description": "private_key_jwt 用の秘密鍵ファイル"
+      },
+      "oauth2.jwt_cert_file": {
+        "description": "private_key_jwt 用の証明書ファイル"
+      },
+      "oauth2.jwt_aud": {
+        "description": "JWT の aud（既定は token_url）"
+      },
+      "oauth2.jwt_header": {
+        "description": "JWT ヘッダに含める鍵識別子",
+        "enum": [
+          "kid",
+          "x5t"
+        ]
+      },
+      "oauth2.jwt_ttl_seconds": {
+        "description": "JWT の有効期間（秒）"
+      },
+      "oauth2.refresh_skew_seconds": {
+        "description": "トークン更新の前倒し秒数"
+      },
+      "oauth2.timeout": {
+        "description": "トークン取得タイムアウト"
+      },
+      "oauth2.connect_timeout": {
+        "description": "トークン取得の接続タイムアウト"
+      },
+      "tls": {
+        "description": "TLS を有効化する"
+      },
+      "tls.verify": {
+        "description": "証明書を検証する"
+      },
+      "tls.verify_hostname": {
+        "description": "証明書のホスト名を検証する"
+      },
+      "tls.debug": {
+        "description": "TLS デバッグレベル (0-4)"
+      },
+      "tls.ca_file": {
+        "description": "CA 証明書ファイルの絶対パス"
+      },
+      "tls.ca_path": {
+        "description": "CA 証明書ディレクトリの絶対パス"
+      },
+      "tls.crt_file": {
+        "description": "証明書ファイルの絶対パス"
+      },
+      "tls.key_file": {
+        "description": "秘密鍵ファイルの絶対パス"
+      },
+      "tls.key_passwd": {
+        "description": "秘密鍵のパスフレーズ"
+      },
+      "tls.vhost": {
+        "description": "TLS SNI に使うホスト名"
+      },
+      "tls.min_version": {
+        "description": "最小 TLS バージョン",
+        "enum": [
+          "TLSv1.1",
+          "TLSv1.2",
+          "TLSv1.3"
+        ]
+      },
+      "tls.max_version": {
+        "description": "最大 TLS バージョン",
+        "enum": [
+          "TLSv1.1",
+          "TLSv1.2",
+          "TLSv1.3"
+        ]
+      },
+      "tls.ciphers": {
+        "description": "使用する暗号スイート（OpenSSL 形式）"
+      },
+      "net.connect_timeout": {
+        "description": "接続タイムアウト（秒）"
+      },
+      "net.connect_timeout_log_error": {
+        "description": "接続タイムアウトをエラーとしてログ出力する"
+      },
+      "net.dns.mode": {
+        "description": "DNS 問い合わせのトランスポート",
+        "enum": [
+          "UDP",
+          "TCP"
+        ]
+      },
+      "net.dns.resolver": {
+        "description": "DNS リゾルバ",
+        "enum": [
+          "LEGACY",
+          "ASYNC"
+        ]
+      },
+      "net.dns.prefer_ipv4": {
+        "description": "IPv4 を優先する"
+      },
+      "net.dns.prefer_ipv6": {
+        "description": "IPv6 を優先する"
+      },
+      "net.keepalive": {
+        "description": "Keepalive 接続を有効化する"
+      },
+      "net.keepalive_idle_timeout": {
+        "description": "Keepalive 接続のアイドルタイムアウト（秒）"
+      },
+      "net.keepalive_max_recycle": {
+        "description": "1 接続を再利用する最大回数（0 で無制限）"
+      },
+      "net.max_worker_connections": {
+        "description": "ワーカーあたりの最大接続数（0 で無制限）"
+      },
+      "net.source_address": {
+        "description": "送信元アドレス"
+      },
+      "net.io_timeout": {
+        "description": "I/O 操作ごとのタイムアウト（0 で無効）"
+      },
+      "net.tcp_keepalive": {
+        "description": "TCP keepalive を有効化する"
+      },
+      "net.tcp_keepalive_time": {
+        "description": "TCP keepalive 開始までの秒数"
+      },
+      "net.tcp_keepalive_interval": {
+        "description": "TCP keepalive プローブ間隔（秒）"
+      },
+      "net.tcp_keepalive_probes": {
+        "description": "TCP keepalive プローブ回数"
+      }
+    },
+    "processors": {
+      "alias": {
+        "description": "インスタンス名"
+      },
+      "log_level": {
+        "description": "このプロセッサーのログレベル"
+      }
+    }
+  },
+  "extraProperties": {
+    "outputs": {
+      "storage.total_limit_size": {
+        "description": "この出力向けファイルシステムバッファの上限",
+        "type": "size"
+      },
+      "workers": {
+        "description": "出力ワーカースレッド数",
+        "type": "int"
+      }
+    },
+    "httpServerInputs": {
+      "oauth2.validate": {
+        "description": "受信リクエストの OAuth2 JWT を検証する",
+        "type": "bool",
+        "default": false
+      },
+      "oauth2.issuer": {
+        "description": "期待する JWT issuer（validate 時は必須）",
+        "type": "str"
+      },
+      "oauth2.jwks_url": {
+        "description": "JWKS の URL（validate 時は必須）",
+        "type": "str"
+      },
+      "oauth2.allowed_audience": {
+        "description": "許可する audience",
+        "type": "str"
+      },
+      "oauth2.allowed_clients": {
+        "description": "許可するクライアント ID",
+        "type": "str",
+        "multi": true
+      },
+      "oauth2.jwks_refresh_interval": {
+        "description": "JWKS の更新間隔（秒）",
+        "type": "int",
+        "default": 300
+      },
+      "oauth2.jwks_buffer_max_size": {
+        "description": "JWKS レスポンスの最大サイズ",
+        "type": "size"
+      },
+      "oauth2.jwks_response_timeout": {
+        "description": "JWKS 取得のタイムアウト",
+        "type": "dur"
+      }
+    }
+  },
+  "plugins": {
+    "inputs": {
+      "tail": {
+        "description": "ファイル末尾を監視して読み込む",
+        "required": [
+          "path"
+        ],
+        "properties": {
+          "path": {
+            "description": "監視するファイルパス（ワイルドカード可、カンマ区切りで複数指定可）"
+          },
+          "exclude_path": {
+            "description": "除外するパスのパターン"
+          },
+          "path_key": {
+            "description": "ファイルパスを格納するキー名"
+          },
+          "offset_key": {
+            "description": "ファイルオフセットを格納するキー名"
+          },
+          "key": {
+            "description": "パーサー未指定時にログ行を格納するキー名"
+          },
+          "buffer_chunk_size": {
+            "description": "読み込みバッファの初期サイズ"
+          },
+          "buffer_max_size": {
+            "description": "1 行あたりの最大バッファサイズ"
+          },
+          "refresh_interval": {
+            "description": "監視ファイル一覧の更新間隔（秒）"
+          },
+          "rotate_wait": {
+            "description": "ローテート後に旧ファイルを読み続ける秒数"
+          },
+          "ignore_older": {
+            "description": "指定時間より古い更新時刻のファイルを無視する"
+          },
+          "skip_long_lines": {
+            "description": "buffer_max_size を超える行をスキップする"
+          },
+          "skip_empty_lines": {
+            "description": "空行をスキップする"
+          },
+          "read_from_head": {
+            "description": "新規検出ファイルを先頭から読む"
+          },
+          "exit_on_eof": {
+            "description": "EOF 到達時に終了する"
+          },
+          "db": {
+            "description": "オフセット記録用 SQLite DB ファイル"
+          },
+          "db.sync": {
+            "description": "SQLite の同期モード",
+            "enum": [
+              "extra",
+              "full",
+              "normal",
+              "off"
+            ],
+            "strictEnum": true
+          },
+          "db.locking": {
+            "description": "DB を排他ロックする"
+          },
+          "db.journal_mode": {
+            "description": "SQLite ジャーナルモード",
+            "enum": [
+              "WAL",
+              "DELETE",
+              "TRUNCATE",
+              "PERSIST",
+              "MEMORY",
+              "OFF"
+            ]
+          },
+          "db.compare_filename": {
+            "description": "inode に加えファイル名も比較する"
+          },
+          "inotify_watcher": {
+            "description": "inotify を使う（off でポーリング）"
+          },
+          "tag_regex": {
+            "description": "ファイルパスから動的タグを作る正規表現"
+          },
+          "static_batch_size": {
+            "description": "静的ファイル処理時のバッチサイズ"
+          },
+          "file_cache_advise": {
+            "description": "posix_fadvise でページキャッシュ使用を抑える"
+          },
+          "multiline.parser": {
+            "description": "マルチラインパーサー（docker, cri, go, python, java 等や独自定義）"
+          },
+          "multiline": {
+            "description": "旧マルチライン機能を有効化する（非推奨）"
+          },
+          "multiline_flush": {
+            "description": "旧マルチラインのフラッシュ待ち秒数"
+          },
+          "parser_firstline": {
+            "description": "旧マルチライン: 先頭行のパーサー"
+          },
+          "docker_mode": {
+            "description": "旧 Docker モード（非推奨）"
+          },
+          "docker_mode_flush": {
+            "description": "旧 Docker モードのフラッシュ待ち秒数"
+          },
+          "docker_mode_parser": {
+            "description": "旧 Docker モードの先頭行パーサー"
+          },
+          "unicode.encoding": {
+            "description": "入力ファイルの Unicode エンコーディング",
+            "enum": [
+              "UTF-16LE",
+              "UTF-16BE",
+              "auto"
+            ]
+          },
+          "generic.encoding": {
+            "description": "入力ファイルの文字コード（ShiftJIS 等）"
+          }
+        }
+      },
+      "systemd": {
+        "description": "systemd journal を読み込む",
+        "properties": {
+          "path": {
+            "description": "journal ディレクトリ"
+          },
+          "max_fields": {
+            "description": "1 エントリの最大フィールド数"
+          },
+          "max_entries": {
+            "description": "1 回で読む最大エントリ数"
+          },
+          "systemd_filter": {
+            "description": "フィルター条件（例: _SYSTEMD_UNIT=docker.service）"
+          },
+          "systemd_filter_type": {
+            "description": "複数フィルターの結合方法",
+            "enum": [
+              "and",
+              "or"
+            ]
+          },
+          "read_from_tail": {
+            "description": "末尾から読み始める"
+          },
+          "lowercase": {
+            "description": "キー名を小文字にする"
+          },
+          "strip_underscores": {
+            "description": "キー先頭のアンダースコアを除去する"
+          },
+          "db": {
+            "description": "カーソル記録用 DB ファイル"
+          },
+          "db.sync": {
+            "description": "SQLite の同期モード",
+            "enum": [
+              "extra",
+              "full",
+              "normal",
+              "off"
+            ]
+          }
+        }
+      },
+      "forward": {
+        "description": "Fluentd / Fluent Bit の Forward プロトコルで受信する",
+        "properties": {
+          "listen": {
+            "description": "待ち受けアドレス"
+          },
+          "port": {
+            "description": "待ち受けポート"
+          },
+          "unix_path": {
+            "description": "Unix ソケットのパス"
+          },
+          "unix_perm": {
+            "description": "Unix ソケットのパーミッション"
+          },
+          "buffer_chunk_size": {
+            "description": "バッファの割り当て単位"
+          },
+          "buffer_max_size": {
+            "description": "最大バッファサイズ"
+          },
+          "tag_prefix": {
+            "description": "受信タグに付与するプレフィックス"
+          },
+          "shared_key": {
+            "description": "認証用の共有鍵"
+          },
+          "self_hostname": {
+            "description": "認証で使う自ホスト名"
+          },
+          "security.users": {
+            "description": "認証ユーザー（\"user password\" 形式）"
+          },
+          "empty_shared_key": {
+            "description": "空の共有鍵を許可する"
+          },
+          "tls": {
+            "description": "TLS を有効化する"
+          },
+          "tls.verify": {
+            "description": "証明書を検証する"
+          },
+          "tls.verify_hostname": {
+            "description": "証明書のホスト名を検証する"
+          },
+          "tls.debug": {
+            "description": "TLS デバッグレベル (0-4)"
+          },
+          "tls.ca_file": {
+            "description": "CA 証明書ファイルの絶対パス"
+          },
+          "tls.ca_path": {
+            "description": "CA 証明書ディレクトリの絶対パス"
+          },
+          "tls.crt_file": {
+            "description": "証明書ファイルの絶対パス"
+          },
+          "tls.key_file": {
+            "description": "秘密鍵ファイルの絶対パス"
+          },
+          "tls.key_passwd": {
+            "description": "秘密鍵のパスフレーズ"
+          },
+          "tls.vhost": {
+            "description": "TLS SNI に使うホスト名"
+          },
+          "tls.min_version": {
+            "description": "最小 TLS バージョン",
+            "enum": [
+              "TLSv1.1",
+              "TLSv1.2",
+              "TLSv1.3"
+            ]
+          },
+          "tls.max_version": {
+            "description": "最大 TLS バージョン",
+            "enum": [
+              "TLSv1.1",
+              "TLSv1.2",
+              "TLSv1.3"
+            ]
+          },
+          "tls.ciphers": {
+            "description": "使用する暗号スイート（OpenSSL 形式）"
+          }
+        }
+      },
+      "http": {
+        "description": "HTTP で JSON / msgpack を受信する",
+        "properties": {
+          "listen": {
+            "description": "待ち受けアドレス"
+          },
+          "port": {
+            "description": "待ち受けポート"
+          },
+          "tag_key": {
+            "description": "タグとして使うレコードキー"
+          },
+          "successful_response_code": {
+            "description": "成功時の HTTP ステータス"
+          },
+          "success_header": {
+            "description": "成功時に付与するヘッダ（\"Name Value\" 形式）"
+          },
+          "http_server.http2": {
+            "description": "HTTP/2 を有効化する"
+          },
+          "http_server.buffer_max_size": {
+            "description": "リクエストバッファの最大サイズ"
+          },
+          "http_server.buffer_chunk_size": {
+            "description": "リクエストバッファの割り当て単位"
+          },
+          "http_server.max_decoded_body_size": {
+            "description": "展開後ボディの最大サイズ (5.2+)"
+          },
+          "http_server.http1_max_header_size": {
+            "description": "HTTP/1 ヘッダの最大サイズ (5.2+)"
+          },
+          "http_server.max_connections": {
+            "description": "最大同時接続数（0 で無制限）"
+          },
+          "http_server.workers": {
+            "description": "HTTP ワーカー数"
+          },
+          "http_server.idle_timeout": {
+            "description": "アイドルタイムアウト（0 で無効）"
+          },
+          "http_server.ingress_queue_event_limit": {
+            "description": "取り込みキューのイベント上限"
+          },
+          "http_server.ingress_queue_byte_limit": {
+            "description": "取り込みキューのバイト上限"
+          },
+          "http2": {
+            "description": "HTTP/2 を有効化する（旧名）"
+          },
+          "buffer_max_size": {
+            "description": "リクエストバッファの最大サイズ（旧名）"
+          },
+          "buffer_chunk_size": {
+            "description": "リクエストバッファの割り当て単位（旧名）"
+          },
+          "tls": {
+            "description": "TLS を有効化する"
+          },
+          "tls.verify": {
+            "description": "証明書を検証する"
+          },
+          "tls.verify_hostname": {
+            "description": "証明書のホスト名を検証する"
+          },
+          "tls.debug": {
+            "description": "TLS デバッグレベル (0-4)"
+          },
+          "tls.ca_file": {
+            "description": "CA 証明書ファイルの絶対パス"
+          },
+          "tls.ca_path": {
+            "description": "CA 証明書ディレクトリの絶対パス"
+          },
+          "tls.crt_file": {
+            "description": "証明書ファイルの絶対パス"
+          },
+          "tls.key_file": {
+            "description": "秘密鍵ファイルの絶対パス"
+          },
+          "tls.key_passwd": {
+            "description": "秘密鍵のパスフレーズ"
+          },
+          "tls.vhost": {
+            "description": "TLS SNI に使うホスト名"
+          },
+          "tls.min_version": {
+            "description": "最小 TLS バージョン",
+            "enum": [
+              "TLSv1.1",
+              "TLSv1.2",
+              "TLSv1.3"
+            ]
+          },
+          "tls.max_version": {
+            "description": "最大 TLS バージョン",
+            "enum": [
+              "TLSv1.1",
+              "TLSv1.2",
+              "TLSv1.3"
+            ]
+          },
+          "tls.ciphers": {
+            "description": "使用する暗号スイート（OpenSSL 形式）"
+          }
+        }
+      },
+      "opentelemetry": {
+        "description": "OTLP (HTTP/gRPC) でログ・メトリクス・トレースを受信する",
+        "properties": {
+          "listen": {
+            "description": "待ち受けアドレス"
+          },
+          "port": {
+            "description": "待ち受けポート"
+          },
+          "tag_key": {
+            "description": "タグとして使うキー"
+          },
+          "tag_from_uri": {
+            "description": "URI からタグを決定する"
+          },
+          "raw_traces": {
+            "description": "トレースを生データのログとして扱う"
+          },
+          "successful_response_code": {
+            "description": "成功時の HTTP ステータス"
+          },
+          "logs_metadata_key": {
+            "description": "ログメタデータを格納するキー"
+          },
+          "logs_body_key": {
+            "description": "ログ本文を格納するキー"
+          },
+          "http_server.http2": {
+            "description": "HTTP/2 を有効化する"
+          },
+          "http_server.buffer_max_size": {
+            "description": "リクエストバッファの最大サイズ"
+          },
+          "http_server.buffer_chunk_size": {
+            "description": "リクエストバッファの割り当て単位"
+          },
+          "http_server.max_decoded_body_size": {
+            "description": "展開後ボディの最大サイズ (5.2+)"
+          },
+          "http_server.http1_max_header_size": {
+            "description": "HTTP/1 ヘッダの最大サイズ (5.2+)"
+          },
+          "http_server.max_connections": {
+            "description": "最大同時接続数（0 で無制限）"
+          },
+          "http_server.workers": {
+            "description": "HTTP ワーカー数"
+          },
+          "http_server.idle_timeout": {
+            "description": "アイドルタイムアウト（0 で無効）"
+          },
+          "http_server.ingress_queue_event_limit": {
+            "description": "取り込みキューのイベント上限"
+          },
+          "http_server.ingress_queue_byte_limit": {
+            "description": "取り込みキューのバイト上限"
+          },
+          "http2": {
+            "description": "HTTP/2 を有効化する（旧名）"
+          },
+          "buffer_max_size": {
+            "description": "リクエストバッファの最大サイズ（旧名）"
+          },
+          "buffer_chunk_size": {
+            "description": "リクエストバッファの割り当て単位（旧名）"
+          },
+          "tls": {
+            "description": "TLS を有効化する"
+          },
+          "tls.verify": {
+            "description": "証明書を検証する"
+          },
+          "tls.verify_hostname": {
+            "description": "証明書のホスト名を検証する"
+          },
+          "tls.debug": {
+            "description": "TLS デバッグレベル (0-4)"
+          },
+          "tls.ca_file": {
+            "description": "CA 証明書ファイルの絶対パス"
+          },
+          "tls.ca_path": {
+            "description": "CA 証明書ディレクトリの絶対パス"
+          },
+          "tls.crt_file": {
+            "description": "証明書ファイルの絶対パス"
+          },
+          "tls.key_file": {
+            "description": "秘密鍵ファイルの絶対パス"
+          },
+          "tls.key_passwd": {
+            "description": "秘密鍵のパスフレーズ"
+          },
+          "tls.vhost": {
+            "description": "TLS SNI に使うホスト名"
+          },
+          "tls.min_version": {
+            "description": "最小 TLS バージョン",
+            "enum": [
+              "TLSv1.1",
+              "TLSv1.2",
+              "TLSv1.3"
+            ]
+          },
+          "tls.max_version": {
+            "description": "最大 TLS バージョン",
+            "enum": [
+              "TLSv1.1",
+              "TLSv1.2",
+              "TLSv1.3"
+            ]
+          },
+          "tls.ciphers": {
+            "description": "使用する暗号スイート（OpenSSL 形式）"
+          }
+        }
+      },
+      "dummy": {
+        "description": "ダミーレコードを生成する（テスト用）",
+        "properties": {
+          "dummy": {
+            "description": "生成する JSON レコード"
+          },
+          "metadata": {
+            "description": "生成する JSON メタデータ"
+          },
+          "rate": {
+            "description": "1 秒あたりの生成数"
+          },
+          "interval_sec": {
+            "description": "生成間隔（秒）"
+          },
+          "interval_nsec": {
+            "description": "生成間隔（ナノ秒）"
+          },
+          "samples": {
+            "description": "生成する総数（0 で無制限）"
+          },
+          "copies": {
+            "description": "1 回あたりのコピー数"
+          },
+          "start_time_sec": {
+            "description": "タイムスタンプの開始（秒）"
+          },
+          "start_time_nsec": {
+            "description": "タイムスタンプの開始（ナノ秒）"
+          },
+          "fixed_timestamp": {
+            "description": "タイムスタンプを固定する"
+          },
+          "flush_on_startup": {
+            "description": "起動直後に生成する"
+          }
+        }
+      },
+      "cpu": {
+        "description": "CPU 使用率を収集する",
+        "properties": {
+          "interval_sec": {
+            "description": "収集間隔（秒）"
+          },
+          "interval_nsec": {
+            "description": "収集間隔（ナノ秒）"
+          },
+          "pid": {
+            "description": "対象プロセス ID（省略時はシステム全体）"
+          }
+        }
+      },
+      "mem": {
+        "description": "メモリ使用量を収集する",
+        "properties": {
+          "interval_sec": {
+            "description": "収集間隔（秒）"
+          },
+          "interval_nsec": {
+            "description": "収集間隔（ナノ秒）"
+          },
+          "pid": {
+            "description": "対象プロセス ID"
+          }
+        }
+      },
+      "disk": {
+        "description": "ディスク I/O を収集する",
+        "properties": {
+          "interval_sec": {
+            "description": "収集間隔（秒）"
+          },
+          "interval_nsec": {
+            "description": "収集間隔（ナノ秒）"
+          },
+          "dev_name": {
+            "description": "対象デバイス名"
+          }
+        }
+      },
+      "netif": {
+        "description": "ネットワークインターフェースの統計を収集する",
+        "required": [
+          "interface"
+        ],
+        "properties": {
+          "interface": {
+            "description": "対象インターフェース名"
+          },
+          "interval_sec": {
+            "description": "収集間隔（秒）"
+          },
+          "interval_nsec": {
+            "description": "収集間隔（ナノ秒）"
+          },
+          "verbose": {
+            "description": "詳細な統計を出力する"
+          },
+          "test_at_init": {
+            "description": "起動時にインターフェースの存在を確認する"
+          }
+        }
+      },
+      "tcp": {
+        "description": "TCP で JSON / 生テキストを受信する",
+        "properties": {
+          "listen": {
+            "description": "待ち受けアドレス"
+          },
+          "port": {
+            "description": "待ち受けポート"
+          },
+          "buffer_size": {
+            "description": "接続あたりの最大バッファサイズ"
+          },
+          "chunk_size": {
+            "description": "バッファの割り当て単位"
+          },
+          "format": {
+            "description": "受信データの形式",
+            "enum": [
+              "json",
+              "none"
+            ]
+          },
+          "separator": {
+            "description": "format: none 時のレコード区切り"
+          },
+          "source_address_key": {
+            "description": "送信元アドレスを格納するキー"
+          },
+          "tls": {
+            "description": "TLS を有効化する"
+          },
+          "tls.verify": {
+            "description": "証明書を検証する"
+          },
+          "tls.verify_hostname": {
+            "description": "証明書のホスト名を検証する"
+          },
+          "tls.debug": {
+            "description": "TLS デバッグレベル (0-4)"
+          },
+          "tls.ca_file": {
+            "description": "CA 証明書ファイルの絶対パス"
+          },
+          "tls.ca_path": {
+            "description": "CA 証明書ディレクトリの絶対パス"
+          },
+          "tls.crt_file": {
+            "description": "証明書ファイルの絶対パス"
+          },
+          "tls.key_file": {
+            "description": "秘密鍵ファイルの絶対パス"
+          },
+          "tls.key_passwd": {
+            "description": "秘密鍵のパスフレーズ"
+          },
+          "tls.vhost": {
+            "description": "TLS SNI に使うホスト名"
+          },
+          "tls.min_version": {
+            "description": "最小 TLS バージョン",
+            "enum": [
+              "TLSv1.1",
+              "TLSv1.2",
+              "TLSv1.3"
+            ]
+          },
+          "tls.max_version": {
+            "description": "最大 TLS バージョン",
+            "enum": [
+              "TLSv1.1",
+              "TLSv1.2",
+              "TLSv1.3"
+            ]
+          },
+          "tls.ciphers": {
+            "description": "使用する暗号スイート（OpenSSL 形式）"
+          }
+        }
+      },
+      "udp": {
+        "description": "UDP で JSON / 生テキストを受信する",
+        "properties": {
+          "listen": {
+            "description": "待ち受けアドレス"
+          },
+          "port": {
+            "description": "待ち受けポート"
+          },
+          "buffer_size": {
+            "description": "最大バッファサイズ"
+          },
+          "chunk_size": {
+            "description": "バッファの割り当て単位"
+          },
+          "format": {
+            "description": "受信データの形式",
+            "enum": [
+              "json",
+              "none"
+            ]
+          },
+          "separator": {
+            "description": "format: none 時のレコード区切り"
+          },
+          "source_address_key": {
+            "description": "送信元アドレスを格納するキー"
+          }
+        }
+      },
+      "syslog": {
+        "description": "Syslog を受信する",
+        "properties": {
+          "mode": {
+            "description": "受信モード",
+            "enum": [
+              "unix_udp",
+              "unix_tcp",
+              "tcp",
+              "udp"
+            ]
+          },
+          "listen": {
+            "description": "待ち受けアドレス"
+          },
+          "port": {
+            "description": "待ち受けポート"
+          },
+          "path": {
+            "description": "Unix ソケットのパス"
+          },
+          "unix_perm": {
+            "description": "Unix ソケットのパーミッション"
+          },
+          "buffer_chunk_size": {
+            "description": "バッファの割り当て単位"
+          },
+          "buffer_max_size": {
+            "description": "最大バッファサイズ"
+          },
+          "receive_buffer_size": {
+            "description": "ソケット受信バッファサイズ"
+          },
+          "source_address_key": {
+            "description": "送信元アドレスを格納するキー"
+          },
+          "raw_message_key": {
+            "description": "生メッセージを格納するキー"
+          },
+          "tls": {
+            "description": "TLS を有効化する"
+          },
+          "tls.verify": {
+            "description": "証明書を検証する"
+          },
+          "tls.verify_hostname": {
+            "description": "証明書のホスト名を検証する"
+          },
+          "tls.debug": {
+            "description": "TLS デバッグレベル (0-4)"
+          },
+          "tls.ca_file": {
+            "description": "CA 証明書ファイルの絶対パス"
+          },
+          "tls.ca_path": {
+            "description": "CA 証明書ディレクトリの絶対パス"
+          },
+          "tls.crt_file": {
+            "description": "証明書ファイルの絶対パス"
+          },
+          "tls.key_file": {
+            "description": "秘密鍵ファイルの絶対パス"
+          },
+          "tls.key_passwd": {
+            "description": "秘密鍵のパスフレーズ"
+          },
+          "tls.vhost": {
+            "description": "TLS SNI に使うホスト名"
+          },
+          "tls.min_version": {
+            "description": "最小 TLS バージョン",
+            "enum": [
+              "TLSv1.1",
+              "TLSv1.2",
+              "TLSv1.3"
+            ]
+          },
+          "tls.max_version": {
+            "description": "最大 TLS バージョン",
+            "enum": [
+              "TLSv1.1",
+              "TLSv1.2",
+              "TLSv1.3"
+            ]
+          },
+          "tls.ciphers": {
+            "description": "使用する暗号スイート（OpenSSL 形式）"
+          }
+        }
+      },
+      "exec": {
+        "description": "外部コマンドの出力を取り込む",
+        "required": [
+          "command"
+        ],
+        "properties": {
+          "command": {
+            "description": "実行するコマンド"
+          },
+          "interval_sec": {
+            "description": "実行間隔（秒）"
+          },
+          "interval_nsec": {
+            "description": "実行間隔（ナノ秒）"
+          },
+          "buf_size": {
+            "description": "出力バッファサイズ"
+          },
+          "oneshot": {
+            "description": "起動時に 1 回だけ実行する"
+          },
+          "exit_after_oneshot": {
+            "description": "oneshot 実行後に終了する"
+          },
+          "propagate_exit_code": {
+            "description": "コマンドの終了コードを引き継ぐ"
+          }
+        }
+      },
+      "kmsg": {
+        "description": "カーネルログバッファを読み込む",
+        "properties": {
+          "prio_level": {
+            "description": "取り込む最大優先度 (0-8)"
+          }
+        }
+      },
+      "stdin": {
+        "description": "標準入力を読み込む",
+        "properties": {
+          "buffer_size": {
+            "description": "バッファサイズ"
+          }
+        }
+      },
+      "fluentbit_metrics": {
+        "description": "Fluent Bit 自身のメトリクスを収集する",
+        "properties": {
+          "scrape_interval": {
+            "description": "収集間隔"
+          },
+          "scrape_on_start": {
+            "description": "起動時に収集する"
+          }
+        }
+      },
+      "node_exporter_metrics": {
+        "description": "ホストメトリクスを Prometheus node_exporter 互換で収集する",
+        "properties": {
+          "scrape_interval": {
+            "description": "収集間隔"
+          },
+          "path.procfs": {
+            "description": "procfs のマウントポイント"
+          },
+          "path.sysfs": {
+            "description": "sysfs のマウントポイント"
+          },
+          "path.rootfs": {
+            "description": "rootfs のマウントポイント"
+          },
+          "metrics": {
+            "description": "有効化するコレクター（カンマ区切り）"
+          },
+          "filesystem.ignore_mount_point_regex": {
+            "description": "除外するマウントポイントの正規表現"
+          },
+          "filesystem.ignore_filesystem_type_regex": {
+            "description": "除外するファイルシステム種別の正規表現"
+          },
+          "diskstats.ignore_device_regex": {
+            "description": "除外するデバイスの正規表現"
+          },
+          "systemd_service_restart_metrics": {
+            "description": "サービス再起動メトリクスを収集する"
+          },
+          "systemd_unit_start_time_metrics": {
+            "description": "ユニット開始時刻メトリクスを収集する"
+          },
+          "systemd_include_service_task_metrics": {
+            "description": "サービスのタスクメトリクスを収集する"
+          },
+          "systemd_include_pattern": {
+            "description": "対象ユニットの正規表現"
+          },
+          "systemd_exclude_pattern": {
+            "description": "除外ユニットの正規表現"
+          }
+        }
+      },
+      "prometheus_scrape": {
+        "description": "Prometheus エンドポイントからメトリクスを取得する",
+        "properties": {
+          "host": {
+            "description": "対象ホスト"
+          },
+          "port": {
+            "description": "対象ポート"
+          },
+          "metrics_path": {
+            "description": "メトリクスのパス"
+          },
+          "scrape_interval": {
+            "description": "取得間隔"
+          },
+          "buffer_max_size": {
+            "description": "レスポンスの最大サイズ"
+          },
+          "http_user": {
+            "description": "Basic 認証ユーザー"
+          },
+          "http_passwd": {
+            "description": "Basic 認証パスワード"
+          },
+          "bearer_token": {
+            "description": "Bearer トークン"
+          },
+          "tls": {
+            "description": "TLS を有効化する"
+          },
+          "tls.verify": {
+            "description": "証明書を検証する"
+          },
+          "tls.verify_hostname": {
+            "description": "証明書のホスト名を検証する"
+          },
+          "tls.debug": {
+            "description": "TLS デバッグレベル (0-4)"
+          },
+          "tls.ca_file": {
+            "description": "CA 証明書ファイルの絶対パス"
+          },
+          "tls.ca_path": {
+            "description": "CA 証明書ディレクトリの絶対パス"
+          },
+          "tls.crt_file": {
+            "description": "証明書ファイルの絶対パス"
+          },
+          "tls.key_file": {
+            "description": "秘密鍵ファイルの絶対パス"
+          },
+          "tls.key_passwd": {
+            "description": "秘密鍵のパスフレーズ"
+          },
+          "tls.vhost": {
+            "description": "TLS SNI に使うホスト名"
+          },
+          "tls.min_version": {
+            "description": "最小 TLS バージョン",
+            "enum": [
+              "TLSv1.1",
+              "TLSv1.2",
+              "TLSv1.3"
+            ]
+          },
+          "tls.max_version": {
+            "description": "最大 TLS バージョン",
+            "enum": [
+              "TLSv1.1",
+              "TLSv1.2",
+              "TLSv1.3"
+            ]
+          },
+          "tls.ciphers": {
+            "description": "使用する暗号スイート（OpenSSL 形式）"
+          }
+        }
+      },
+      "kubernetes_events": {
+        "description": "Kubernetes Events を取得する",
+        "properties": {
+          "db": {
+            "description": "状態記録用 DB ファイル"
+          },
+          "db.sync": {
+            "description": "SQLite の同期モード",
+            "enum": [
+              "extra",
+              "full",
+              "normal",
+              "off"
+            ]
+          },
+          "interval_sec": {
+            "description": "取得間隔（秒）"
+          },
+          "interval_nsec": {
+            "description": "取得間隔（ナノ秒）"
+          },
+          "kube_url": {
+            "description": "API サーバー URL"
+          },
+          "kube_ca_file": {
+            "description": "CA 証明書ファイル"
+          },
+          "kube_ca_path": {
+            "description": "CA 証明書ディレクトリ"
+          },
+          "kube_token_file": {
+            "description": "トークンファイル"
+          },
+          "kube_token_ttl": {
+            "description": "トークンの再読込間隔"
+          },
+          "kube_namespace": {
+            "description": "対象 namespace（省略時は全て）"
+          },
+          "kube_request_limit": {
+            "description": "1 リクエストあたりの取得件数上限"
+          },
+          "kube_retention_time": {
+            "description": "イベント保持期間"
+          },
+          "tls.verify": {
+            "description": "証明書を検証する"
+          },
+          "tls.debug": {
+            "description": "TLS デバッグレベル"
+          },
+          "tls.vhost": {
+            "description": "TLS SNI ホスト名"
+          }
+        }
+      },
+      "statsd": {
+        "description": "StatsD を受信する",
+        "properties": {
+          "listen": {
+            "description": "待ち受けアドレス"
+          },
+          "port": {
+            "description": "待ち受けポート"
+          },
+          "metrics": {
+            "description": "メトリクスとして扱う"
+          }
+        }
+      },
+      "mqtt": {
+        "description": "MQTT メッセージを受信する",
+        "properties": {
+          "listen": {
+            "description": "待ち受けアドレス"
+          },
+          "port": {
+            "description": "待ち受けポート"
+          },
+          "payload_key": {
+            "description": "ペイロードを格納するキー"
+          },
+          "tls": {
+            "description": "TLS を有効化する"
+          },
+          "tls.verify": {
+            "description": "証明書を検証する"
+          },
+          "tls.verify_hostname": {
+            "description": "証明書のホスト名を検証する"
+          },
+          "tls.debug": {
+            "description": "TLS デバッグレベル (0-4)"
+          },
+          "tls.ca_file": {
+            "description": "CA 証明書ファイルの絶対パス"
+          },
+          "tls.ca_path": {
+            "description": "CA 証明書ディレクトリの絶対パス"
+          },
+          "tls.crt_file": {
+            "description": "証明書ファイルの絶対パス"
+          },
+          "tls.key_file": {
+            "description": "秘密鍵ファイルの絶対パス"
+          },
+          "tls.key_passwd": {
+            "description": "秘密鍵のパスフレーズ"
+          },
+          "tls.vhost": {
+            "description": "TLS SNI に使うホスト名"
+          },
+          "tls.min_version": {
+            "description": "最小 TLS バージョン",
+            "enum": [
+              "TLSv1.1",
+              "TLSv1.2",
+              "TLSv1.3"
+            ]
+          },
+          "tls.max_version": {
+            "description": "最大 TLS バージョン",
+            "enum": [
+              "TLSv1.1",
+              "TLSv1.2",
+              "TLSv1.3"
+            ]
+          },
+          "tls.ciphers": {
+            "description": "使用する暗号スイート（OpenSSL 形式）"
+          }
+        }
+      },
+      "splunk": {
+        "description": "Splunk HEC 互換で受信する",
+        "properties": {
+          "listen": {
+            "description": "待ち受けアドレス"
+          },
+          "port": {
+            "description": "待ち受けポート"
+          },
+          "splunk_token": {
+            "description": "認証トークン"
+          },
+          "tag_key": {
+            "description": "タグとして使うキー"
+          },
+          "store_token_in_metadata": {
+            "description": "トークンをメタデータに格納する"
+          },
+          "http_server.http2": {
+            "description": "HTTP/2 を有効化する"
+          },
+          "http_server.buffer_max_size": {
+            "description": "リクエストバッファの最大サイズ"
+          },
+          "http_server.buffer_chunk_size": {
+            "description": "リクエストバッファの割り当て単位"
+          },
+          "http_server.max_decoded_body_size": {
+            "description": "展開後ボディの最大サイズ (5.2+)"
+          },
+          "http_server.http1_max_header_size": {
+            "description": "HTTP/1 ヘッダの最大サイズ (5.2+)"
+          },
+          "http_server.max_connections": {
+            "description": "最大同時接続数（0 で無制限）"
+          },
+          "http_server.workers": {
+            "description": "HTTP ワーカー数"
+          },
+          "http_server.idle_timeout": {
+            "description": "アイドルタイムアウト（0 で無効）"
+          },
+          "http_server.ingress_queue_event_limit": {
+            "description": "取り込みキューのイベント上限"
+          },
+          "http_server.ingress_queue_byte_limit": {
+            "description": "取り込みキューのバイト上限"
+          },
+          "http2": {
+            "description": "HTTP/2 を有効化する（旧名）"
+          },
+          "buffer_max_size": {
+            "description": "リクエストバッファの最大サイズ（旧名）"
+          },
+          "buffer_chunk_size": {
+            "description": "リクエストバッファの割り当て単位（旧名）"
+          },
+          "tls": {
+            "description": "TLS を有効化する"
+          },
+          "tls.verify": {
+            "description": "証明書を検証する"
+          },
+          "tls.verify_hostname": {
+            "description": "証明書のホスト名を検証する"
+          },
+          "tls.debug": {
+            "description": "TLS デバッグレベル (0-4)"
+          },
+          "tls.ca_file": {
+            "description": "CA 証明書ファイルの絶対パス"
+          },
+          "tls.ca_path": {
+            "description": "CA 証明書ディレクトリの絶対パス"
+          },
+          "tls.crt_file": {
+            "description": "証明書ファイルの絶対パス"
+          },
+          "tls.key_file": {
+            "description": "秘密鍵ファイルの絶対パス"
+          },
+          "tls.key_passwd": {
+            "description": "秘密鍵のパスフレーズ"
+          },
+          "tls.vhost": {
+            "description": "TLS SNI に使うホスト名"
+          },
+          "tls.min_version": {
+            "description": "最小 TLS バージョン",
+            "enum": [
+              "TLSv1.1",
+              "TLSv1.2",
+              "TLSv1.3"
+            ]
+          },
+          "tls.max_version": {
+            "description": "最大 TLS バージョン",
+            "enum": [
+              "TLSv1.1",
+              "TLSv1.2",
+              "TLSv1.3"
+            ]
+          },
+          "tls.ciphers": {
+            "description": "使用する暗号スイート（OpenSSL 形式）"
+          }
+        }
+      },
+      "elasticsearch": {
+        "description": "Elasticsearch Bulk API 互換で受信する",
+        "properties": {
+          "listen": {
+            "description": "待ち受けアドレス"
+          },
+          "port": {
+            "description": "待ち受けポート"
+          },
+          "meta_key": {
+            "description": "メタ情報を格納するキー"
+          },
+          "hostname": {
+            "description": "応答に含めるホスト名"
+          },
+          "version": {
+            "description": "応答に含める Elasticsearch バージョン"
+          },
+          "http_server.http2": {
+            "description": "HTTP/2 を有効化する"
+          },
+          "http_server.buffer_max_size": {
+            "description": "リクエストバッファの最大サイズ"
+          },
+          "http_server.buffer_chunk_size": {
+            "description": "リクエストバッファの割り当て単位"
+          },
+          "http_server.max_decoded_body_size": {
+            "description": "展開後ボディの最大サイズ (5.2+)"
+          },
+          "http_server.http1_max_header_size": {
+            "description": "HTTP/1 ヘッダの最大サイズ (5.2+)"
+          },
+          "http_server.max_connections": {
+            "description": "最大同時接続数（0 で無制限）"
+          },
+          "http_server.workers": {
+            "description": "HTTP ワーカー数"
+          },
+          "http_server.idle_timeout": {
+            "description": "アイドルタイムアウト（0 で無効）"
+          },
+          "http_server.ingress_queue_event_limit": {
+            "description": "取り込みキューのイベント上限"
+          },
+          "http_server.ingress_queue_byte_limit": {
+            "description": "取り込みキューのバイト上限"
+          },
+          "http2": {
+            "description": "HTTP/2 を有効化する（旧名）"
+          },
+          "buffer_max_size": {
+            "description": "リクエストバッファの最大サイズ（旧名）"
+          },
+          "buffer_chunk_size": {
+            "description": "リクエストバッファの割り当て単位（旧名）"
+          },
+          "tls": {
+            "description": "TLS を有効化する"
+          },
+          "tls.verify": {
+            "description": "証明書を検証する"
+          },
+          "tls.verify_hostname": {
+            "description": "証明書のホスト名を検証する"
+          },
+          "tls.debug": {
+            "description": "TLS デバッグレベル (0-4)"
+          },
+          "tls.ca_file": {
+            "description": "CA 証明書ファイルの絶対パス"
+          },
+          "tls.ca_path": {
+            "description": "CA 証明書ディレクトリの絶対パス"
+          },
+          "tls.crt_file": {
+            "description": "証明書ファイルの絶対パス"
+          },
+          "tls.key_file": {
+            "description": "秘密鍵ファイルの絶対パス"
+          },
+          "tls.key_passwd": {
+            "description": "秘密鍵のパスフレーズ"
+          },
+          "tls.vhost": {
+            "description": "TLS SNI に使うホスト名"
+          },
+          "tls.min_version": {
+            "description": "最小 TLS バージョン",
+            "enum": [
+              "TLSv1.1",
+              "TLSv1.2",
+              "TLSv1.3"
+            ]
+          },
+          "tls.max_version": {
+            "description": "最大 TLS バージョン",
+            "enum": [
+              "TLSv1.1",
+              "TLSv1.2",
+              "TLSv1.3"
+            ]
+          },
+          "tls.ciphers": {
+            "description": "使用する暗号スイート（OpenSSL 形式）"
+          }
+        }
+      },
+      "prometheus_remote_write": {
+        "description": "Prometheus Remote Write を受信する",
+        "properties": {
+          "listen": {
+            "description": "待ち受けアドレス"
+          },
+          "port": {
+            "description": "待ち受けポート"
+          },
+          "uri": {
+            "description": "受信パス"
+          },
+          "tag_from_uri": {
+            "description": "URI からタグを決定する"
+          },
+          "http_server.http2": {
+            "description": "HTTP/2 を有効化する"
+          },
+          "http_server.buffer_max_size": {
+            "description": "リクエストバッファの最大サイズ"
+          },
+          "http_server.buffer_chunk_size": {
+            "description": "リクエストバッファの割り当て単位"
+          },
+          "http_server.max_decoded_body_size": {
+            "description": "展開後ボディの最大サイズ (5.2+)"
+          },
+          "http_server.http1_max_header_size": {
+            "description": "HTTP/1 ヘッダの最大サイズ (5.2+)"
+          },
+          "http_server.max_connections": {
+            "description": "最大同時接続数（0 で無制限）"
+          },
+          "http_server.workers": {
+            "description": "HTTP ワーカー数"
+          },
+          "http_server.idle_timeout": {
+            "description": "アイドルタイムアウト（0 で無効）"
+          },
+          "http_server.ingress_queue_event_limit": {
+            "description": "取り込みキューのイベント上限"
+          },
+          "http_server.ingress_queue_byte_limit": {
+            "description": "取り込みキューのバイト上限"
+          },
+          "http2": {
+            "description": "HTTP/2 を有効化する（旧名）"
+          },
+          "buffer_max_size": {
+            "description": "リクエストバッファの最大サイズ（旧名）"
+          },
+          "buffer_chunk_size": {
+            "description": "リクエストバッファの割り当て単位（旧名）"
+          },
+          "tls": {
+            "description": "TLS を有効化する"
+          },
+          "tls.verify": {
+            "description": "証明書を検証する"
+          },
+          "tls.verify_hostname": {
+            "description": "証明書のホスト名を検証する"
+          },
+          "tls.debug": {
+            "description": "TLS デバッグレベル (0-4)"
+          },
+          "tls.ca_file": {
+            "description": "CA 証明書ファイルの絶対パス"
+          },
+          "tls.ca_path": {
+            "description": "CA 証明書ディレクトリの絶対パス"
+          },
+          "tls.crt_file": {
+            "description": "証明書ファイルの絶対パス"
+          },
+          "tls.key_file": {
+            "description": "秘密鍵ファイルの絶対パス"
+          },
+          "tls.key_passwd": {
+            "description": "秘密鍵のパスフレーズ"
+          },
+          "tls.vhost": {
+            "description": "TLS SNI に使うホスト名"
+          },
+          "tls.min_version": {
+            "description": "最小 TLS バージョン",
+            "enum": [
+              "TLSv1.1",
+              "TLSv1.2",
+              "TLSv1.3"
+            ]
+          },
+          "tls.max_version": {
+            "description": "最大 TLS バージョン",
+            "enum": [
+              "TLSv1.1",
+              "TLSv1.2",
+              "TLSv1.3"
+            ]
+          },
+          "tls.ciphers": {
+            "description": "使用する暗号スイート（OpenSSL 形式）"
+          }
+        }
+      }
+    },
+    "filters": {
+      "grep": {
+        "description": "正規表現でレコードを選別する",
+        "properties": {
+          "regex": {
+            "description": "\"<キー> <正規表現>\" に一致するレコードのみ残す"
+          },
+          "exclude": {
+            "description": "\"<キー> <正規表現>\" に一致するレコードを除外する"
+          },
+          "logical_op": {
+            "description": "複数条件の結合方法",
+            "enum": [
+              "legacy",
+              "AND",
+              "OR"
+            ]
+          }
+        }
+      },
+      "record_modifier": {
+        "description": "レコードにキーを追加・削除する",
+        "properties": {
+          "record": {
+            "description": "追加するキーと値（\"<キー> <値>\" 形式）"
+          },
+          "remove_key": {
+            "description": "削除するキー"
+          },
+          "allowlist_key": {
+            "description": "残すキー（それ以外を削除）"
+          },
+          "whitelist_key": {
+            "description": "allowlist_key の旧名"
+          },
+          "uuid_key": {
+            "description": "UUID を格納するキー"
+          }
+        }
+      },
+      "modify": {
+        "description": "レコードのキーを変更する",
+        "properties": {
+          "set": {
+            "description": "\"<キー> <値>\" を設定（上書き）"
+          },
+          "add": {
+            "description": "\"<キー> <値>\" を追加（存在しない場合のみ）"
+          },
+          "remove": {
+            "description": "キーを削除"
+          },
+          "remove_wildcard": {
+            "description": "前方一致するキーを削除"
+          },
+          "remove_regex": {
+            "description": "正規表現に一致するキーを削除"
+          },
+          "rename": {
+            "description": "\"<旧キー> <新キー>\" に変更（新キーが存在しない場合のみ）"
+          },
+          "hard_rename": {
+            "description": "\"<旧キー> <新キー>\" に変更（上書き）"
+          },
+          "copy": {
+            "description": "\"<元キー> <新キー>\" にコピー（新キーが存在しない場合のみ）"
+          },
+          "hard_copy": {
+            "description": "\"<元キー> <新キー>\" にコピー（上書き）"
+          },
+          "move_to_start": {
+            "description": "キーを先頭へ移動"
+          },
+          "move_to_end": {
+            "description": "キーを末尾へ移動"
+          },
+          "condition": {
+            "description": "適用条件（\"key_exists <キー>\" など）"
+          }
+        }
+      },
+      "parser": {
+        "description": "フィールドをパーサーで解析する",
+        "required": [
+          "key_name",
+          "parser"
+        ],
+        "properties": {
+          "key_name": {
+            "description": "解析対象のキー"
+          },
+          "parser": {
+            "description": "使用するパーサー名（複数指定時は順に試行）"
+          },
+          "preserve_key": {
+            "description": "元のキーを残す"
+          },
+          "reserve_data": {
+            "description": "解析対象以外のキーを残す"
+          },
+          "unescape_key": {
+            "description": "解析前にエスケープを解除する（非推奨）"
+          }
+        }
+      },
+      "kubernetes": {
+        "description": "Kubernetes メタデータを付与する",
+        "properties": {
+          "buffer_size": {
+            "description": "API レスポンスの最大バッファサイズ（0 で無制限）"
+          },
+          "kube_url": {
+            "description": "API サーバー URL"
+          },
+          "kube_ca_file": {
+            "description": "CA 証明書ファイル"
+          },
+          "kube_ca_path": {
+            "description": "CA 証明書ディレクトリ"
+          },
+          "kube_token_file": {
+            "description": "トークンファイル"
+          },
+          "kube_token_command": {
+            "description": "トークン取得コマンド"
+          },
+          "kube_token_ttl": {
+            "description": "トークンの再読込間隔"
+          },
+          "kube_tag_prefix": {
+            "description": "タグから除去するプレフィックス"
+          },
+          "kube_meta_cache_ttl": {
+            "description": "メタデータキャッシュの TTL（0 で無期限）"
+          },
+          "kube_meta_preload_cache_dir": {
+            "description": "事前ロードするメタデータキャッシュのディレクトリ"
+          },
+          "merge_log": {
+            "description": "log フィールドの JSON をマージする"
+          },
+          "merge_log_key": {
+            "description": "マージ先のキー"
+          },
+          "merge_log_trim": {
+            "description": "マージ時に末尾の改行等を除去する"
+          },
+          "merge_parser": {
+            "description": "マージ時に使うパーサー"
+          },
+          "keep_log": {
+            "description": "マージ後も元の log フィールドを残す"
+          },
+          "regex_parser": {
+            "description": "タグからメタデータを抽出するパーサー"
+          },
+          "k8s-logging.parser": {
+            "description": "Pod アノテーションによるパーサー指定を許可する"
+          },
+          "k8s-logging.exclude": {
+            "description": "Pod アノテーションによる除外を許可する"
+          },
+          "labels": {
+            "description": "ラベルを付与する"
+          },
+          "annotations": {
+            "description": "アノテーションを付与する"
+          },
+          "namespace_labels": {
+            "description": "namespace のラベルを付与する"
+          },
+          "namespace_annotations": {
+            "description": "namespace のアノテーションを付与する"
+          },
+          "namespace_metadata_only": {
+            "description": "namespace メタデータのみ付与する"
+          },
+          "owner_references": {
+            "description": "ownerReferences を付与する"
+          },
+          "use_journal": {
+            "description": "journald 形式のレコードとして扱う"
+          },
+          "use_kubelet": {
+            "description": "API サーバーの代わりに kubelet から取得する"
+          },
+          "use_tag_for_meta": {
+            "description": "API を呼ばずタグからメタデータを作る"
+          },
+          "kubelet_host": {
+            "description": "kubelet のホスト"
+          },
+          "kubelet_port": {
+            "description": "kubelet のポート"
+          },
+          "cache_use_docker_id": {
+            "description": "docker_id をキャッシュキーに使う"
+          },
+          "dummy_meta": {
+            "description": "ダミーのメタデータを付与する（テスト用）"
+          },
+          "dns_retries": {
+            "description": "DNS 解決のリトライ回数"
+          },
+          "dns_wait_time": {
+            "description": "DNS リトライ間隔（秒）"
+          },
+          "tls.debug": {
+            "description": "TLS デバッグレベル"
+          },
+          "tls.verify": {
+            "description": "証明書を検証する"
+          },
+          "tls.vhost": {
+            "description": "TLS SNI ホスト名"
+          }
+        }
+      },
+      "lua": {
+        "description": "Lua スクリプトでレコードを加工する",
+        "required": [
+          "call"
+        ],
+        "properties": {
+          "script": {
+            "description": "Lua スクリプトファイルのパス"
+          },
+          "code": {
+            "description": "インラインの Lua コード"
+          },
+          "call": {
+            "description": "呼び出す Lua 関数名"
+          },
+          "type_int_key": {
+            "description": "整数として扱うキー"
+          },
+          "type_array_key": {
+            "description": "配列として扱うキー"
+          },
+          "protected_mode": {
+            "description": "例外発生時にクラッシュさせない"
+          },
+          "time_as_table": {
+            "description": "タイムスタンプを {sec, nsec} のテーブルで渡す"
+          },
+          "enable_flb_null": {
+            "description": "null を flb_null として扱う"
+          }
+        }
+      },
+      "nest": {
+        "description": "キーのネスト・展開を行う",
+        "properties": {
+          "operation": {
+            "description": "nest: まとめる / lift: 展開する",
+            "enum": [
+              "nest",
+              "lift"
+            ],
+            "strictEnum": true
+          },
+          "wildcard": {
+            "description": "nest 対象キーのパターン"
+          },
+          "nest_under": {
+            "description": "nest 先のキー"
+          },
+          "nested_under": {
+            "description": "lift 対象のキー"
+          },
+          "add_prefix": {
+            "description": "展開後のキーに付けるプレフィックス"
+          },
+          "remove_prefix": {
+            "description": "キーから除去するプレフィックス"
+          }
+        }
+      },
+      "rewrite_tag": {
+        "description": "条件に一致したレコードを新しいタグで再投入する",
+        "properties": {
+          "rule": {
+            "description": "\"<キー> <正規表現> <新タグ> <元レコードを残すか>\" 形式のルール"
+          },
+          "emitter_name": {
+            "description": "内部エミッターの名前"
+          },
+          "emitter_storage.type": {
+            "description": "内部エミッターのバッファ方式"
+          },
+          "emitter_mem_buf_limit": {
+            "description": "内部エミッターのメモリ上限"
+          }
+        }
+      },
+      "throttle": {
+        "description": "レコード流量を制限する",
+        "properties": {
+          "rate": {
+            "description": "interval あたりの許容レコード数"
+          },
+          "window": {
+            "description": "平均を計算するウィンドウ数"
+          },
+          "interval": {
+            "description": "計測間隔"
+          },
+          "print_status": {
+            "description": "状態をログ出力する"
+          }
+        }
+      },
+      "multiline": {
+        "description": "複数行ログを結合する",
+        "properties": {
+          "multiline.parser": {
+            "description": "マルチラインパーサー名"
+          },
+          "multiline.key_content": {
+            "description": "結合対象のキー"
+          },
+          "mode": {
+            "description": "動作モード",
+            "enum": [
+              "parser",
+              "partial_message"
+            ],
+            "strictEnum": true
+          },
+          "buffer": {
+            "description": "バッファリングモード"
+          },
+          "flush_ms": {
+            "description": "フラッシュまでの待ち時間（ミリ秒）"
+          },
+          "emitter_name": {
+            "description": "内部エミッターの名前"
+          },
+          "emitter_storage.type": {
+            "description": "内部エミッターのバッファ方式"
+          },
+          "emitter_mem_buf_limit": {
+            "description": "内部エミッターのメモリ上限"
+          }
+        }
+      },
+      "type_converter": {
+        "description": "フィールドの型を変換する",
+        "properties": {
+          "int_key": {
+            "description": "\"<キー> <新キー> <型>\""
+          },
+          "uint_key": {
+            "description": "\"<キー> <新キー> <型>\""
+          },
+          "float_key": {
+            "description": "\"<キー> <新キー> <型>\""
+          },
+          "str_key": {
+            "description": "\"<キー> <新キー> <型>\""
+          }
+        }
+      },
+      "stdout": {
+        "description": "レコードを標準出力へ表示する（デバッグ用）",
+        "properties": {}
+      },
+      "expect": {
+        "description": "レコードの内容を検証する（テスト用）",
+        "properties": {
+          "key_exists": {
+            "description": "存在すべきキー"
+          },
+          "key_not_exists": {
+            "description": "存在しないべきキー"
+          },
+          "key_val_is_null": {
+            "description": "値が null であるべきキー"
+          },
+          "key_val_is_not_null": {
+            "description": "値が null でないべきキー"
+          },
+          "key_val_eq": {
+            "description": "\"<キー> <値>\""
+          },
+          "action": {
+            "description": "不一致時の動作",
+            "enum": [
+              "warn",
+              "exit",
+              "result_key"
+            ]
+          }
+        }
+      },
+      "sysinfo": {
+        "description": "システム情報を付与する",
+        "properties": {
+          "fluentbit_version_key": {
+            "description": "Fluent Bit バージョンを格納するキー"
+          },
+          "os_name_key": {
+            "description": "OS 名を格納するキー"
+          },
+          "hostname_key": {
+            "description": "ホスト名を格納するキー"
+          },
+          "os_version_key": {
+            "description": "OS バージョンを格納するキー"
+          },
+          "kernel_version_key": {
+            "description": "カーネルバージョンを格納するキー"
+          }
+        }
+      },
+      "log_to_metrics": {
+        "description": "ログからメトリクスを生成する",
+        "required": [
+          "metric_description",
+          "tag"
+        ],
+        "properties": {
+          "metric_mode": {
+            "description": "メトリクス種別",
+            "enum": [
+              "counter",
+              "gauge",
+              "histogram"
+            ]
+          },
+          "metric_name": {
+            "description": "メトリクス名"
+          },
+          "metric_namespace": {
+            "description": "メトリクスの namespace"
+          },
+          "metric_subsystem": {
+            "description": "メトリクスのサブシステム"
+          },
+          "metric_description": {
+            "description": "メトリクスの説明"
+          },
+          "tag": {
+            "description": "生成したメトリクスのタグ"
+          },
+          "value_field": {
+            "description": "gauge / histogram で使う値のキー"
+          },
+          "label_field": {
+            "description": "ラベルにするキー"
+          },
+          "add_label": {
+            "description": "\"<ラベル名> <レコードアクセサ>\""
+          },
+          "bucket": {
+            "description": "histogram のバケット境界"
+          },
+          "regex": {
+            "description": "対象レコードの条件"
+          },
+          "exclude": {
+            "description": "除外レコードの条件"
+          },
+          "kubernetes_mode": {
+            "description": "Kubernetes ラベルを付与する"
+          },
+          "flush_interval_sec": {
+            "description": "出力間隔（秒）"
+          },
+          "emitter_name": {
+            "description": "内部エミッターの名前"
+          },
+          "emitter_mem_buf_limit": {
+            "description": "内部エミッターのメモリ上限"
+          }
+        }
+      }
+    },
+    "outputs": {
+      "stdout": {
+        "description": "標準出力へ出力する",
+        "properties": {
+          "format": {
+            "description": "出力形式",
+            "enum": [
+              "msgpack",
+              "json",
+              "json_lines",
+              "json_stream",
+              "otlp_json",
+              "otlp_json_pretty"
+            ],
+            "strictEnum": true
+          },
+          "json_date_key": {
+            "description": "日時を格納するキー（false で無効）"
+          },
+          "json_date_format": {
+            "description": "日時の書式",
+            "enum": [
+              "double",
+              "epoch",
+              "epoch_ms",
+              "iso8601",
+              "java_sql_timestamp"
+            ],
+            "strictEnum": true
+          }
+        }
+      },
+      "null": {
+        "description": "レコードを破棄する",
+        "properties": {}
+      },
+      "exit": {
+        "description": "指定回数のフラッシュ後に終了する（テスト用）",
+        "properties": {
+          "flush_count": {
+            "description": "終了までのフラッシュ回数"
+          },
+          "record_count": {
+            "description": "終了までのレコード数"
+          },
+          "time_count": {
+            "description": "終了までの秒数"
+          }
+        }
+      },
+      "file": {
+        "description": "ファイルへ出力する",
+        "properties": {
+          "path": {
+            "description": "出力ディレクトリ"
+          },
+          "file": {
+            "description": "出力ファイル名（省略時はタグ名）"
+          },
+          "format": {
+            "description": "出力形式",
+            "enum": [
+              "out_file",
+              "plain",
+              "csv",
+              "ltsv",
+              "template",
+              "msgpack"
+            ],
+            "strictEnum": true
+          },
+          "mkdir": {
+            "description": "ディレクトリを自動作成する"
+          },
+          "delimiter": {
+            "description": "csv / ltsv の区切り文字"
+          },
+          "label_delimiter": {
+            "description": "ltsv のラベル区切り文字"
+          },
+          "template": {
+            "description": "template 形式のテンプレート"
+          }
+        }
+      },
+      "forward": {
+        "description": "Forward プロトコルで Fluentd / Fluent Bit へ送信する",
+        "properties": {
+          "host": {
+            "description": "接続先ホスト"
+          },
+          "port": {
+            "description": "接続先ポート"
+          },
+          "unix_path": {
+            "description": "Unix ソケットのパス"
+          },
+          "tag": {
+            "description": "送信時のタグを上書きする"
+          },
+          "time_as_integer": {
+            "description": "タイムスタンプを整数で送る"
+          },
+          "send_options": {
+            "description": "オプションを常に送る"
+          },
+          "require_ack_response": {
+            "description": "ACK 応答を要求する（at-least-once）"
+          },
+          "compress": {
+            "description": "ペイロード圧縮",
+            "enum": [
+              "gzip"
+            ]
+          },
+          "shared_key": {
+            "description": "認証用の共有鍵"
+          },
+          "empty_shared_key": {
+            "description": "空の共有鍵を使う"
+          },
+          "self_hostname": {
+            "description": "認証で使う自ホスト名"
+          },
+          "username": {
+            "description": "認証ユーザー"
+          },
+          "password": {
+            "description": "認証パスワード"
+          },
+          "retain_metadata_in_forward_mode": {
+            "description": "Forward モードでメタデータを保持する"
+          },
+          "fluentd_compat": {
+            "description": "Fluentd 互換モード"
+          }
+        }
+      },
+      "http": {
+        "description": "HTTP で送信する",
+        "properties": {
+          "host": {
+            "description": "接続先ホスト"
+          },
+          "port": {
+            "description": "接続先ポート"
+          },
+          "uri": {
+            "description": "リクエストパス"
+          },
+          "format": {
+            "description": "ペイロード形式",
+            "enum": [
+              "msgpack",
+              "json",
+              "json_lines",
+              "json_stream",
+              "gelf"
+            ]
+          },
+          "header": {
+            "description": "追加ヘッダ（\"Name Value\" 形式）"
+          },
+          "headers_key": {
+            "description": "ヘッダとして使うレコードキー"
+          },
+          "body_key": {
+            "description": "ボディとして使うレコードキー"
+          },
+          "http_user": {
+            "description": "Basic 認証ユーザー"
+          },
+          "http_passwd": {
+            "description": "Basic 認証パスワード"
+          },
+          "proxy": {
+            "description": "HTTP プロキシ（http://host:port）"
+          },
+          "compress": {
+            "description": "ペイロード圧縮",
+            "enum": [
+              "gzip",
+              "snappy",
+              "zstd"
+            ]
+          },
+          "allow_duplicated_headers": {
+            "description": "重複ヘッダを許可する"
+          },
+          "log_response_payload": {
+            "description": "レスポンスをログ出力する"
+          },
+          "json_date_key": {
+            "description": "日時を格納するキー（false で無効）"
+          },
+          "json_date_format": {
+            "description": "日時の書式",
+            "enum": [
+              "double",
+              "epoch",
+              "epoch_ms",
+              "iso8601",
+              "java_sql_timestamp"
+            ]
+          },
+          "gelf_timestamp_key": {
+            "description": "GELF のタイムスタンプキー"
+          },
+          "gelf_host_key": {
+            "description": "GELF のホストキー"
+          },
+          "gelf_short_message_key": {
+            "description": "GELF の short_message キー"
+          },
+          "gelf_full_message_key": {
+            "description": "GELF の full_message キー"
+          },
+          "gelf_level_key": {
+            "description": "GELF のレベルキー"
+          },
+          "aws_auth": {
+            "description": "AWS SigV4 認証を有効化する"
+          },
+          "aws_service": {
+            "description": "SigV4 のサービス名"
+          },
+          "aws_region": {
+            "description": "AWS リージョン"
+          },
+          "http_method": {
+            "description": "HTTP メソッド",
+            "enum": [
+              "POST",
+              "PUT"
+            ]
+          }
+        }
+      },
+      "es": {
+        "description": "Elasticsearch へ送信する",
+        "properties": {
+          "host": {
+            "description": "接続先ホスト"
+          },
+          "port": {
+            "description": "接続先ポート"
+          },
+          "path": {
+            "description": "URL パスのプレフィックス"
+          },
+          "index": {
+            "description": "インデックス名"
+          },
+          "buffer_size": {
+            "description": "レスポンス読み込みバッファ（false で無制限）"
+          },
+          "pipeline": {
+            "description": "Ingest パイプライン名"
+          },
+          "http_user": {
+            "description": "Basic 認証ユーザー"
+          },
+          "http_passwd": {
+            "description": "Basic 認証パスワード"
+          },
+          "aws_auth": {
+            "description": "AWS SigV4 認証を有効化する"
+          },
+          "aws_region": {
+            "description": "AWS リージョン"
+          },
+          "aws_role_arn": {
+            "description": "引き受ける IAM ロール ARN"
+          },
+          "aws_sts_endpoint": {
+            "description": "STS エンドポイント"
+          },
+          "aws_external_id": {
+            "description": "AssumeRole の外部 ID"
+          },
+          "aws_profile": {
+            "description": "AWS プロファイル名"
+          },
+          "logstash_format": {
+            "description": "logstash-YYYY.MM.DD 形式のインデックスを使う"
+          },
+          "logstash_prefix": {
+            "description": "logstash 形式インデックスのプレフィックス"
+          },
+          "logstash_prefix_key": {
+            "description": "プレフィックスに使うレコードキー"
+          },
+          "logstash_prefix_separator": {
+            "description": "プレフィックスと日付の区切り"
+          },
+          "logstash_dateformat": {
+            "description": "インデックスの日付書式"
+          },
+          "time_key": {
+            "description": "タイムスタンプのキー"
+          },
+          "time_key_format": {
+            "description": "タイムスタンプの書式"
+          },
+          "time_key_nanos": {
+            "description": "ナノ秒精度で出力する"
+          },
+          "include_tag_key": {
+            "description": "タグをレコードに含める"
+          },
+          "tag_key": {
+            "description": "タグを格納するキー"
+          },
+          "generate_id": {
+            "description": "レコードから _id を生成して重複を防ぐ"
+          },
+          "id_key": {
+            "description": "_id として使うキー"
+          },
+          "write_operation": {
+            "description": "Bulk 操作種別",
+            "enum": [
+              "create",
+              "index",
+              "update",
+              "upsert"
+            ]
+          },
+          "replace_dots": {
+            "description": "キーのドットを _ に置換する"
+          },
+          "trace_output": {
+            "description": "送信内容を出力する（デバッグ用）"
+          },
+          "trace_error": {
+            "description": "エラー時に送信内容とレスポンスを出力する"
+          },
+          "current_time_index": {
+            "description": "レコード時刻ではなく現在時刻でインデックスを決める"
+          },
+          "suppress_type_name": {
+            "description": "_type を送らない"
+          },
+          "compress": {
+            "description": "ペイロード圧縮",
+            "enum": [
+              "gzip"
+            ]
+          },
+          "cloud_id": {
+            "description": "Elastic Cloud の Cloud ID"
+          },
+          "cloud_auth": {
+            "description": "Elastic Cloud の認証情報（user:password）"
+          },
+          "type": {
+            "description": "ドキュメントタイプ（ES 7 以前）"
+          },
+          "http_api_key": {
+            "description": "API キー"
+          }
+        }
+      },
+      "opensearch": {
+        "description": "OpenSearch へ送信する",
+        "properties": {
+          "host": {
+            "description": "接続先ホスト"
+          },
+          "port": {
+            "description": "接続先ポート"
+          },
+          "path": {
+            "description": "URL パスのプレフィックス"
+          },
+          "index": {
+            "description": "インデックス名"
+          },
+          "buffer_size": {
+            "description": "レスポンス読み込みバッファ（false で無制限）"
+          },
+          "pipeline": {
+            "description": "Ingest パイプライン名"
+          },
+          "http_user": {
+            "description": "Basic 認証ユーザー"
+          },
+          "http_passwd": {
+            "description": "Basic 認証パスワード"
+          },
+          "aws_auth": {
+            "description": "AWS SigV4 認証を有効化する"
+          },
+          "aws_region": {
+            "description": "AWS リージョン"
+          },
+          "aws_role_arn": {
+            "description": "引き受ける IAM ロール ARN"
+          },
+          "aws_sts_endpoint": {
+            "description": "STS エンドポイント"
+          },
+          "aws_external_id": {
+            "description": "AssumeRole の外部 ID"
+          },
+          "aws_profile": {
+            "description": "AWS プロファイル名"
+          },
+          "logstash_format": {
+            "description": "logstash-YYYY.MM.DD 形式のインデックスを使う"
+          },
+          "logstash_prefix": {
+            "description": "logstash 形式インデックスのプレフィックス"
+          },
+          "logstash_prefix_key": {
+            "description": "プレフィックスに使うレコードキー"
+          },
+          "logstash_prefix_separator": {
+            "description": "プレフィックスと日付の区切り"
+          },
+          "logstash_dateformat": {
+            "description": "インデックスの日付書式"
+          },
+          "time_key": {
+            "description": "タイムスタンプのキー"
+          },
+          "time_key_format": {
+            "description": "タイムスタンプの書式"
+          },
+          "time_key_nanos": {
+            "description": "ナノ秒精度で出力する"
+          },
+          "include_tag_key": {
+            "description": "タグをレコードに含める"
+          },
+          "tag_key": {
+            "description": "タグを格納するキー"
+          },
+          "generate_id": {
+            "description": "レコードから _id を生成して重複を防ぐ"
+          },
+          "id_key": {
+            "description": "_id として使うキー"
+          },
+          "write_operation": {
+            "description": "Bulk 操作種別",
+            "enum": [
+              "create",
+              "index",
+              "update",
+              "upsert"
+            ]
+          },
+          "replace_dots": {
+            "description": "キーのドットを _ に置換する"
+          },
+          "trace_output": {
+            "description": "送信内容を出力する（デバッグ用）"
+          },
+          "trace_error": {
+            "description": "エラー時に送信内容とレスポンスを出力する"
+          },
+          "current_time_index": {
+            "description": "レコード時刻ではなく現在時刻でインデックスを決める"
+          },
+          "suppress_type_name": {
+            "description": "_type を送らない"
+          },
+          "compress": {
+            "description": "ペイロード圧縮",
+            "enum": [
+              "gzip"
+            ]
+          },
+          "aws_service_name": {
+            "description": "AWS サービス名（Serverless は aoss）",
+            "enum": [
+              "es",
+              "aoss"
+            ]
+          },
+          "type": {
+            "description": "ドキュメントタイプ"
+          }
+        }
+      },
+      "loki": {
+        "description": "Grafana Loki へ送信する",
+        "properties": {
+          "host": {
+            "description": "接続先ホスト"
+          },
+          "port": {
+            "description": "接続先ポート"
+          },
+          "uri": {
+            "description": "Push API パス"
+          },
+          "tenant_id": {
+            "description": "テナント ID（X-Scope-OrgID）"
+          },
+          "tenant_id_key": {
+            "description": "テナント ID として使うレコードキー"
+          },
+          "labels": {
+            "description": "ストリームラベル（カンマ区切り、key=value または $record_accessor）"
+          },
+          "label_keys": {
+            "description": "ラベルにするレコードキー（カンマ区切り）"
+          },
+          "label_map_path": {
+            "description": "ラベルマップ JSON ファイル"
+          },
+          "structured_metadata": {
+            "description": "構造化メタデータ（カンマ区切り）"
+          },
+          "structured_metadata_map_keys": {
+            "description": "マップを展開して構造化メタデータにするキー"
+          },
+          "remove_keys": {
+            "description": "送信前に削除するキー（カンマ区切り）"
+          },
+          "drop_single_key": {
+            "description": "キーが 1 つだけの場合に値のみ送る",
+            "enum": [
+              "on",
+              "off",
+              "raw"
+            ]
+          },
+          "line_format": {
+            "description": "ログ行の形式",
+            "enum": [
+              "json",
+              "key_value"
+            ]
+          },
+          "auto_kubernetes_labels": {
+            "description": "Kubernetes ラベルを自動付与する"
+          },
+          "http_user": {
+            "description": "Basic 認証ユーザー"
+          },
+          "http_passwd": {
+            "description": "Basic 認証パスワード"
+          },
+          "bearer_token": {
+            "description": "Bearer トークン"
+          },
+          "header": {
+            "description": "追加ヘッダ"
+          },
+          "compress": {
+            "description": "ペイロード圧縮",
+            "enum": [
+              "gzip"
+            ]
+          }
+        }
+      },
+      "s3": {
+        "description": "Amazon S3 へ送信する",
+        "required": [
+          "bucket"
+        ],
+        "properties": {
+          "bucket": {
+            "description": "バケット名"
+          },
+          "region": {
+            "description": "AWS リージョン"
+          },
+          "endpoint": {
+            "description": "カスタムエンドポイント"
+          },
+          "sts_endpoint": {
+            "description": "STS エンドポイント"
+          },
+          "role_arn": {
+            "description": "引き受ける IAM ロール ARN"
+          },
+          "external_id": {
+            "description": "AssumeRole の外部 ID"
+          },
+          "profile": {
+            "description": "AWS プロファイル名"
+          },
+          "total_file_size": {
+            "description": "1 オブジェクトの最大サイズ"
+          },
+          "upload_chunk_size": {
+            "description": "マルチパートアップロードのパートサイズ"
+          },
+          "upload_timeout": {
+            "description": "この時間経過でアップロードする"
+          },
+          "store_dir": {
+            "description": "ローカルバッファディレクトリ"
+          },
+          "store_dir_limit_size": {
+            "description": "ローカルバッファの上限（0 で無制限）"
+          },
+          "s3_key_format": {
+            "description": "オブジェクトキーの書式"
+          },
+          "s3_key_format_tag_delimiters": {
+            "description": "$TAG[n] 分割に使う区切り文字"
+          },
+          "static_file_path": {
+            "description": "s3_key_format にサフィックスを付けない"
+          },
+          "use_put_object": {
+            "description": "マルチパートではなく PutObject を使う"
+          },
+          "compression": {
+            "description": "圧縮形式",
+            "enum": [
+              "gzip",
+              "zstd",
+              "snappy",
+              "arrow",
+              "parquet"
+            ]
+          },
+          "content_type": {
+            "description": "Content-Type"
+          },
+          "canned_acl": {
+            "description": "Canned ACL"
+          },
+          "storage_class": {
+            "description": "ストレージクラス"
+          },
+          "send_content_md5": {
+            "description": "Content-MD5 を送る"
+          },
+          "auto_retry_requests": {
+            "description": "失敗リクエストを即時リトライする"
+          },
+          "log_key": {
+            "description": "このキーの値のみを送る"
+          },
+          "preserve_data_ordering": {
+            "description": "失敗時もデータ順序を保つ"
+          },
+          "json_date_key": {
+            "description": "日時を格納するキー"
+          },
+          "json_date_format": {
+            "description": "日時の書式",
+            "enum": [
+              "double",
+              "epoch",
+              "epoch_ms",
+              "iso8601",
+              "java_sql_timestamp"
+            ]
+          }
+        }
+      },
+      "cloudwatch_logs": {
+        "description": "Amazon CloudWatch Logs へ送信する",
+        "required": [
+          "region"
+        ],
+        "properties": {
+          "region": {
+            "description": "AWS リージョン"
+          },
+          "log_group_name": {
+            "description": "ロググループ名"
+          },
+          "log_group_template": {
+            "description": "ロググループ名のテンプレート（レコードアクセサ可）"
+          },
+          "log_group_class": {
+            "description": "ロググループクラス",
+            "enum": [
+              "STANDARD",
+              "INFREQUENT_ACCESS"
+            ]
+          },
+          "log_stream_name": {
+            "description": "ログストリーム名"
+          },
+          "log_stream_prefix": {
+            "description": "ログストリーム名のプレフィックス（後ろにタグが付く）"
+          },
+          "log_stream_template": {
+            "description": "ログストリーム名のテンプレート"
+          },
+          "log_key": {
+            "description": "このキーの値のみを送る"
+          },
+          "log_format": {
+            "description": "ログ形式（json/emf 等）"
+          },
+          "auto_create_group": {
+            "description": "ロググループを自動作成する"
+          },
+          "log_retention_days": {
+            "description": "自動作成時の保持期間（日）"
+          },
+          "role_arn": {
+            "description": "引き受ける IAM ロール ARN"
+          },
+          "external_id": {
+            "description": "AssumeRole の外部 ID"
+          },
+          "profile": {
+            "description": "AWS プロファイル名"
+          },
+          "endpoint": {
+            "description": "カスタムエンドポイント"
+          },
+          "sts_endpoint": {
+            "description": "STS エンドポイント"
+          },
+          "metric_namespace": {
+            "description": "EMF メトリクスの namespace"
+          },
+          "metric_dimensions": {
+            "description": "EMF メトリクスのディメンション"
+          },
+          "auto_retry_requests": {
+            "description": "失敗リクエストを即時リトライする"
+          }
+        }
+      },
+      "kinesis_firehose": {
+        "description": "Amazon Data Firehose へ送信する",
+        "required": [
+          "region",
+          "delivery_stream"
+        ],
+        "properties": {
+          "region": {
+            "description": "AWS リージョン"
+          },
+          "delivery_stream": {
+            "description": "配信ストリーム名"
+          },
+          "time_key": {
+            "description": "タイムスタンプを格納するキー"
+          },
+          "time_key_format": {
+            "description": "タイムスタンプの書式"
+          },
+          "log_key": {
+            "description": "このキーの値のみを送る"
+          },
+          "compression": {
+            "description": "圧縮形式",
+            "enum": [
+              "gzip",
+              "arrow"
+            ]
+          },
+          "role_arn": {
+            "description": "引き受ける IAM ロール ARN"
+          },
+          "endpoint": {
+            "description": "カスタムエンドポイント"
+          },
+          "sts_endpoint": {
+            "description": "STS エンドポイント"
+          },
+          "auto_retry_requests": {
+            "description": "失敗リクエストを即時リトライする"
+          },
+          "profile": {
+            "description": "AWS プロファイル名"
+          }
+        }
+      },
+      "kinesis_streams": {
+        "description": "Amazon Kinesis Data Streams へ送信する",
+        "required": [
+          "region",
+          "stream"
+        ],
+        "properties": {
+          "region": {
+            "description": "AWS リージョン"
+          },
+          "stream": {
+            "description": "ストリーム名"
+          },
+          "time_key": {
+            "description": "タイムスタンプを格納するキー"
+          },
+          "time_key_format": {
+            "description": "タイムスタンプの書式"
+          },
+          "log_key": {
+            "description": "このキーの値のみを送る"
+          },
+          "role_arn": {
+            "description": "引き受ける IAM ロール ARN"
+          },
+          "endpoint": {
+            "description": "カスタムエンドポイント"
+          },
+          "sts_endpoint": {
+            "description": "STS エンドポイント"
+          },
+          "auto_retry_requests": {
+            "description": "失敗リクエストを即時リトライする"
+          },
+          "profile": {
+            "description": "AWS プロファイル名"
+          }
+        }
+      },
+      "kafka": {
+        "description": "Apache Kafka へ送信する",
+        "required": [
+          "brokers"
+        ],
+        "properties": {
+          "brokers": {
+            "description": "ブローカー一覧（カンマ区切り）"
+          },
+          "topics": {
+            "description": "トピック（カンマ区切り）"
+          },
+          "topic_key": {
+            "description": "トピックとして使うレコードキー"
+          },
+          "dynamic_topic": {
+            "description": "topic_key で未知のトピックも許可する"
+          },
+          "format": {
+            "description": "メッセージ形式",
+            "enum": [
+              "json",
+              "msgpack",
+              "gelf",
+              "raw"
+            ]
+          },
+          "message_key": {
+            "description": "メッセージキー"
+          },
+          "message_key_field": {
+            "description": "メッセージキーとして使うレコードキー"
+          },
+          "timestamp_key": {
+            "description": "タイムスタンプを格納するキー"
+          },
+          "timestamp_format": {
+            "description": "タイムスタンプの書式",
+            "enum": [
+              "double",
+              "iso8601",
+              "iso8601_ns"
+            ]
+          },
+          "raw_log_key": {
+            "description": "format: raw 時に送るキー"
+          },
+          "queue_full_retries": {
+            "description": "キュー満杯時のリトライ回数（0 で無制限）"
+          },
+          "aws_msk_iam": {
+            "description": "MSK IAM 認証を使う"
+          },
+          "aws_msk_iam_cluster_arn": {
+            "description": "MSK クラスター ARN"
+          }
+        }
+      },
+      "splunk": {
+        "description": "Splunk HEC へ送信する",
+        "properties": {
+          "host": {
+            "description": "接続先ホスト"
+          },
+          "port": {
+            "description": "接続先ポート"
+          },
+          "splunk_token": {
+            "description": "HEC トークン"
+          },
+          "http_user": {
+            "description": "Basic 認証ユーザー"
+          },
+          "http_passwd": {
+            "description": "Basic 認証パスワード"
+          },
+          "http_buffer_size": {
+            "description": "レスポンスバッファサイズ"
+          },
+          "compress": {
+            "description": "ペイロード圧縮",
+            "enum": [
+              "gzip"
+            ]
+          },
+          "channel": {
+            "description": "X-Splunk-Request-Channel"
+          },
+          "splunk_send_raw": {
+            "description": "レコードをそのまま送る"
+          },
+          "event_key": {
+            "description": "event に使うキー"
+          },
+          "event_host": {
+            "description": "host フィールド"
+          },
+          "event_source": {
+            "description": "source フィールド"
+          },
+          "event_sourcetype": {
+            "description": "sourcetype フィールド"
+          },
+          "event_sourcetype_key": {
+            "description": "sourcetype に使うキー"
+          },
+          "event_index": {
+            "description": "index フィールド"
+          },
+          "event_index_key": {
+            "description": "index に使うキー"
+          },
+          "event_field": {
+            "description": "追加フィールド（\"<名前> <値>\"）"
+          }
+        }
+      },
+      "datadog": {
+        "description": "Datadog へ送信する",
+        "required": [
+          "apikey"
+        ],
+        "properties": {
+          "host": {
+            "description": "接続先ホスト"
+          },
+          "port": {
+            "description": "接続先ポート"
+          },
+          "apikey": {
+            "description": "API キー"
+          },
+          "compress": {
+            "description": "ペイロード圧縮",
+            "enum": [
+              "gzip"
+            ]
+          },
+          "provider": {
+            "description": "ecs 等のプロバイダー指定"
+          },
+          "json_date_key": {
+            "description": "日時を格納するキー"
+          },
+          "include_tag_key": {
+            "description": "タグをレコードに含める"
+          },
+          "tag_key": {
+            "description": "タグを格納するキー"
+          },
+          "dd_service": {
+            "description": "service 属性"
+          },
+          "dd_source": {
+            "description": "source 属性"
+          },
+          "dd_tags": {
+            "description": "タグ（カンマ区切り）"
+          },
+          "dd_message_key": {
+            "description": "メッセージとして使うキー"
+          },
+          "dd_hostname": {
+            "description": "hostname 属性"
+          },
+          "proxy": {
+            "description": "HTTP プロキシ"
+          }
+        }
+      },
+      "prometheus_exporter": {
+        "description": "メトリクスを Prometheus 形式で公開する",
+        "properties": {
+          "host": {
+            "description": "待ち受けアドレス"
+          },
+          "port": {
+            "description": "待ち受けポート"
+          },
+          "add_label": {
+            "description": "追加ラベル（\"<名前> <値>\"）"
+          },
+          "add_timestamp": {
+            "description": "タイムスタンプを付与する"
+          }
+        }
+      },
+      "prometheus_remote_write": {
+        "description": "Prometheus Remote Write で送信する",
+        "properties": {
+          "host": {
+            "description": "接続先ホスト"
+          },
+          "port": {
+            "description": "接続先ポート"
+          },
+          "uri": {
+            "description": "リクエストパス"
+          },
+          "header": {
+            "description": "追加ヘッダ"
+          },
+          "add_label": {
+            "description": "追加ラベル（\"<名前> <値>\"）"
+          },
+          "http_user": {
+            "description": "Basic 認証ユーザー"
+          },
+          "http_passwd": {
+            "description": "Basic 認証パスワード"
+          },
+          "proxy": {
+            "description": "HTTP プロキシ"
+          },
+          "log_response_payload": {
+            "description": "レスポンスをログ出力する"
+          },
+          "aws_auth": {
+            "description": "AWS SigV4 認証を有効化する"
+          },
+          "aws_region": {
+            "description": "AWS リージョン"
+          },
+          "aws_service": {
+            "description": "SigV4 のサービス名"
+          }
+        }
+      },
+      "opentelemetry": {
+        "description": "OTLP/HTTP (または gRPC) で送信する",
+        "properties": {
+          "host": {
+            "description": "接続先ホスト"
+          },
+          "port": {
+            "description": "接続先ポート"
+          },
+          "proxy": {
+            "description": "HTTP プロキシ"
+          },
+          "http_user": {
+            "description": "Basic 認証ユーザー"
+          },
+          "http_passwd": {
+            "description": "Basic 認証パスワード"
+          },
+          "header": {
+            "description": "追加ヘッダ"
+          },
+          "metrics_uri": {
+            "description": "メトリクスのパス"
+          },
+          "logs_uri": {
+            "description": "ログのパス"
+          },
+          "traces_uri": {
+            "description": "トレースのパス"
+          },
+          "log_response_payload": {
+            "description": "レスポンスをログ出力する"
+          },
+          "add_label": {
+            "description": "メトリクスに追加するラベル"
+          },
+          "compress": {
+            "description": "ペイロード圧縮",
+            "enum": [
+              "gzip",
+              "zstd"
+            ]
+          },
+          "grpc": {
+            "description": "gRPC を使う"
+          },
+          "http2": {
+            "description": "HTTP/2 を使う"
+          },
+          "logs_body_key": {
+            "description": "ログ本文として使うキー"
+          },
+          "logs_body_key_attributes": {
+            "description": "本文以外のキーを属性として送る"
+          },
+          "logs_metadata_key": {
+            "description": "メタデータとして扱うキー"
+          },
+          "logs_severity_text_message_key": {
+            "description": "severityText に使うキー"
+          },
+          "logs_severity_number_message_key": {
+            "description": "severityNumber に使うキー"
+          },
+          "logs_trace_id_message_key": {
+            "description": "traceId に使うキー"
+          },
+          "logs_span_id_message_key": {
+            "description": "spanId に使うキー"
+          },
+          "batch_size": {
+            "description": "1 リクエストあたりのレコード数"
+          }
+        }
+      },
+      "gelf": {
+        "description": "GELF 形式で Graylog へ送信する",
+        "properties": {
+          "host": {
+            "description": "接続先ホスト"
+          },
+          "port": {
+            "description": "接続先ポート"
+          },
+          "mode": {
+            "description": "転送方式",
+            "enum": [
+              "udp",
+              "tcp",
+              "tls"
+            ]
+          },
+          "gelf_short_message_key": {
+            "description": "short_message に使うキー"
+          },
+          "gelf_full_message_key": {
+            "description": "full_message に使うキー"
+          },
+          "gelf_timestamp_key": {
+            "description": "timestamp に使うキー"
+          },
+          "gelf_host_key": {
+            "description": "host に使うキー"
+          },
+          "gelf_level_key": {
+            "description": "level に使うキー"
+          },
+          "packet_size": {
+            "description": "UDP パケットサイズ"
+          },
+          "compress": {
+            "description": "UDP で圧縮する"
+          }
+        }
+      },
+      "syslog": {
+        "description": "Syslog で送信する",
+        "properties": {
+          "host": {
+            "description": "接続先ホスト"
+          },
+          "port": {
+            "description": "接続先ポート"
+          },
+          "mode": {
+            "description": "転送方式",
+            "enum": [
+              "udp",
+              "tcp",
+              "tls"
+            ]
+          },
+          "syslog_format": {
+            "description": "Syslog 形式",
+            "enum": [
+              "rfc3164",
+              "rfc5424"
+            ]
+          },
+          "syslog_maxsize": {
+            "description": "メッセージの最大サイズ"
+          },
+          "syslog_severity_key": {
+            "description": "severity に使うキー"
+          },
+          "syslog_severity_preset": {
+            "description": "severity の既定値"
+          },
+          "syslog_facility_key": {
+            "description": "facility に使うキー"
+          },
+          "syslog_facility_preset": {
+            "description": "facility の既定値"
+          },
+          "syslog_hostname_key": {
+            "description": "hostname に使うキー"
+          },
+          "syslog_hostname_preset": {
+            "description": "hostname の既定値"
+          },
+          "syslog_appname_key": {
+            "description": "appname に使うキー"
+          },
+          "syslog_appname_preset": {
+            "description": "appname の既定値"
+          },
+          "syslog_procid_key": {
+            "description": "procid に使うキー"
+          },
+          "syslog_procid_preset": {
+            "description": "procid の既定値"
+          },
+          "syslog_msgid_key": {
+            "description": "msgid に使うキー"
+          },
+          "syslog_msgid_preset": {
+            "description": "msgid の既定値"
+          },
+          "syslog_sd_key": {
+            "description": "構造化データに使うキー"
+          },
+          "syslog_message_key": {
+            "description": "メッセージに使うキー"
+          }
+        }
+      },
+      "tcp": {
+        "description": "TCP で送信する",
+        "properties": {
+          "host": {
+            "description": "接続先ホスト"
+          },
+          "port": {
+            "description": "接続先ポート"
+          },
+          "format": {
+            "description": "出力形式",
+            "enum": [
+              "msgpack",
+              "json",
+              "json_lines",
+              "json_stream"
+            ]
+          },
+          "json_date_key": {
+            "description": "日時を格納するキー"
+          },
+          "json_date_format": {
+            "description": "日時の書式",
+            "enum": [
+              "double",
+              "epoch",
+              "epoch_ms",
+              "iso8601",
+              "java_sql_timestamp"
+            ]
+          }
+        }
+      },
+      "udp": {
+        "description": "UDP で送信する",
+        "properties": {
+          "host": {
+            "description": "接続先ホスト"
+          },
+          "port": {
+            "description": "接続先ポート"
+          },
+          "format": {
+            "description": "出力形式",
+            "enum": [
+              "msgpack",
+              "json",
+              "json_lines",
+              "json_stream"
+            ]
+          },
+          "json_date_key": {
+            "description": "日時を格納するキー"
+          },
+          "json_date_format": {
+            "description": "日時の書式",
+            "enum": [
+              "double",
+              "epoch",
+              "epoch_ms",
+              "iso8601",
+              "java_sql_timestamp"
+            ]
+          },
+          "raw_message_key": {
+            "description": "このキーの値のみを送る"
+          }
+        }
+      },
+      "stackdriver": {
+        "description": "Google Cloud Logging へ送信する",
+        "properties": {
+          "google_service_credentials": {
+            "description": "サービスアカウント鍵ファイル"
+          },
+          "service_account_email": {
+            "description": "サービスアカウントのメールアドレス"
+          },
+          "service_account_secret": {
+            "description": "サービスアカウントの秘密鍵"
+          },
+          "metadata_server": {
+            "description": "メタデータサーバー URL"
+          },
+          "location": {
+            "description": "リソースのロケーション"
+          },
+          "namespace": {
+            "description": "リソースの namespace"
+          },
+          "node_id": {
+            "description": "リソースのノード ID"
+          },
+          "resource": {
+            "description": "監視対象リソース種別"
+          },
+          "k8s_cluster_name": {
+            "description": "Kubernetes クラスター名"
+          },
+          "k8s_cluster_location": {
+            "description": "Kubernetes クラスターのロケーション"
+          },
+          "labels": {
+            "description": "付与するラベル（key=value をカンマ区切り）"
+          },
+          "labels_key": {
+            "description": "ラベルとして使うキー"
+          },
+          "log_name_key": {
+            "description": "ログ名として使うキー"
+          },
+          "severity_key": {
+            "description": "severity として使うキー"
+          },
+          "export_to_project_id": {
+            "description": "送信先プロジェクト ID"
+          }
+        }
+      },
+      "azure_blob": {
+        "description": "Azure Blob Storage へ送信する",
+        "required": [
+          "account_name",
+          "container_name"
+        ],
+        "properties": {
+          "account_name": {
+            "description": "ストレージアカウント名"
+          },
+          "auth_type": {
+            "description": "認証方式",
+            "enum": [
+              "key",
+              "sas"
+            ]
+          },
+          "shared_key": {
+            "description": "アクセスキー"
+          },
+          "sas_token": {
+            "description": "SAS トークン"
+          },
+          "container_name": {
+            "description": "コンテナー名"
+          },
+          "blob_type": {
+            "description": "Blob 種別",
+            "enum": [
+              "appendblob",
+              "blockblob"
+            ]
+          },
+          "auto_create_container": {
+            "description": "コンテナーを自動作成する"
+          },
+          "path": {
+            "description": "Blob のパスプレフィックス"
+          },
+          "compress": {
+            "description": "ペイロード圧縮",
+            "enum": [
+              "gzip"
+            ]
+          },
+          "emulator_mode": {
+            "description": "Azurite エミュレーター向けモード"
+          },
+          "endpoint": {
+            "description": "カスタムエンドポイント"
+          }
+        }
+      },
+      "azure_logs_ingestion": {
+        "description": "Azure Monitor Logs Ingestion API へ送信する",
+        "properties": {
+          "tenant_id": {
+            "description": "テナント ID"
+          },
+          "client_id": {
+            "description": "クライアント ID"
+          },
+          "client_secret": {
+            "description": "クライアントシークレット"
+          },
+          "dce_url": {
+            "description": "Data Collection Endpoint URL"
+          },
+          "dcr_id": {
+            "description": "Data Collection Rule ID"
+          },
+          "table_name": {
+            "description": "テーブル名"
+          },
+          "time_key": {
+            "description": "タイムスタンプのキー"
+          },
+          "time_generated": {
+            "description": "TimeGenerated を付与する"
+          },
+          "compress": {
+            "description": "gzip 圧縮する"
+          }
+        }
+      }
+    },
+    "processors": {
+      "content_modifier": {
+        "description": "ログ本文・属性・メタデータを変更する",
+        "required": [
+          "action"
+        ],
+        "properties": {
+          "action": {
+            "description": "操作種別",
+            "enum": [
+              "insert",
+              "upsert",
+              "delete",
+              "rename",
+              "hash",
+              "extract",
+              "convert"
+            ],
+            "strictEnum": true
+          },
+          "context": {
+            "description": "操作対象のコンテキスト"
+          },
+          "key": {
+            "description": "対象キー"
+          },
+          "value": {
+            "description": "insert / upsert / rename で使う値"
+          },
+          "pattern": {
+            "description": "extract で使う正規表現（名前付きキャプチャ）"
+          },
+          "converted_type": {
+            "description": "convert 後の型",
+            "enum": [
+              "string",
+              "boolean",
+              "int",
+              "double"
+            ],
+            "strictEnum": true
+          }
+        }
+      },
+      "labels": {
+        "description": "メトリクスのラベルを変更する",
+        "properties": {
+          "update": {
+            "description": "\"<ラベル> <値>\" を更新"
+          },
+          "insert": {
+            "description": "\"<ラベル> <値>\" を追加"
+          },
+          "upsert": {
+            "description": "\"<ラベル> <値>\" を追加または更新"
+          },
+          "delete": {
+            "description": "ラベルを削除"
+          },
+          "hash": {
+            "description": "ラベル値を SHA-1 ハッシュに置換"
+          }
+        }
+      },
+      "metrics_selector": {
+        "description": "メトリクスを名前やラベルで選別する",
+        "properties": {
+          "metric_name": {
+            "description": "対象メトリクス名（/正規表現/ も可）"
+          },
+          "context": {
+            "description": "選別のコンテキスト",
+            "enum": [
+              "metric_name",
+              "delete_label_value"
+            ]
+          },
+          "action": {
+            "description": "一致時の動作",
+            "enum": [
+              "include",
+              "exclude"
+            ]
+          },
+          "operation_type": {
+            "description": "一致方式",
+            "enum": [
+              "prefix",
+              "substring"
+            ]
+          },
+          "label": {
+            "description": "delete_label_value で使う \"<ラベル> <値>\""
+          }
+        }
+      },
+      "opentelemetry_envelope": {
+        "description": "ログを OpenTelemetry のリソース/スコープ構造で包む",
+        "properties": {}
+      },
+      "sql": {
+        "description": "SQL 風クエリでレコードを選択・変換する",
+        "required": [
+          "query"
+        ],
+        "properties": {
+          "query": {
+            "description": "SQL クエリ（例: SELECT key1, key2 FROM STREAM;）"
+          }
+        }
+      },
+      "sampling": {
+        "description": "トレースをサンプリングする",
+        "required": [
+          "type"
+        ],
+        "properties": {
+          "type": {
+            "description": "サンプリング方式",
+            "enum": [
+              "probabilistic",
+              "tail"
+            ]
+          },
+          "sampling_settings": {
+            "description": "方式ごとの設定（sampling_percentage, decision_wait 等）"
+          },
+          "conditions": {
+            "description": "tail サンプリングの条件"
+          },
+          "debug": {
+            "description": "デバッグ出力"
+          }
+        }
+      },
+      "cumulative_to_delta": {
+        "description": "累積メトリクスを差分に変換する",
+        "properties": {}
+      },
+      "tda": {
+        "description": "トポロジカルデータ解析によるメトリクス生成",
+        "properties": {}
+      }
+    }
+  },
+  "service": {
+    "flush": {
+      "description": "出力プラグインへフラッシュする間隔（秒、小数可）",
+      "type": "num",
+      "default": 1
+    },
+    "flush.adaptive": {
+      "description": "負荷に応じてフラッシュ間隔を調整する (5.1+)",
+      "type": "bool",
+      "default": "off"
+    },
+    "flush.adaptive.min_interval": {
+      "description": "適応フラッシュの最小間隔（秒）",
+      "type": "num",
+      "default": 0.5
+    },
+    "flush.adaptive.max_interval": {
+      "description": "適応フラッシュの最大間隔（秒）",
+      "type": "num",
+      "default": 2
+    },
+    "flush.adaptive.low_pressure": {
+      "description": "低負荷と判定するしきい値（%）",
+      "type": "num",
+      "default": 25
+    },
+    "flush.adaptive.medium_pressure": {
+      "description": "中負荷と判定するしきい値（%）",
+      "type": "num",
+      "default": 50
+    },
+    "flush.adaptive.high_pressure": {
+      "description": "高負荷と判定するしきい値（%）",
+      "type": "num",
+      "default": 75
+    },
+    "flush.adaptive.up_steps": {
+      "description": "間隔を伸ばすまでの連続回数",
+      "type": "int",
+      "default": 2
+    },
+    "flush.adaptive.down_steps": {
+      "description": "間隔を縮めるまでの連続回数",
+      "type": "int",
+      "default": 3
+    },
+    "grace": {
+      "description": "終了時の猶予時間（秒）",
+      "type": "int",
+      "default": 5
+    },
+    "daemon": {
+      "description": "デーモンとして起動する",
+      "type": "bool",
+      "default": "off"
+    },
+    "log_file": {
+      "description": "ログファイルの絶対パス",
+      "type": "str"
+    },
+    "log_level": {
+      "description": "ログレベル",
+      "type": "level",
+      "default": "info"
+    },
+    "coro_stack_size": {
+      "description": "コルーチンのスタックサイズ（ページサイズより大きくする）",
+      "type": "size",
+      "default": 24576
+    },
+    "parsers_file": {
+      "description": "パーサー定義ファイルのパス",
+      "type": "list"
+    },
+    "plugins_file": {
+      "description": "外部プラグイン定義ファイルのパス",
+      "type": "str"
+    },
+    "streams_file": {
+      "description": "ストリームプロセッサー定義ファイルのパス",
+      "type": "str"
+    },
+    "http_server": {
+      "description": "内蔵 HTTP サーバー（監視 API）を有効化する",
+      "type": "bool",
+      "default": "off"
+    },
+    "http_listen": {
+      "description": "HTTP サーバーの待ち受けアドレス",
+      "type": "str",
+      "default": "0.0.0.0"
+    },
+    "http_port": {
+      "description": "HTTP サーバーの待ち受けポート",
+      "type": "int",
+      "default": 2020
+    },
+    "health_check": {
+      "description": "/api/v1/health を有効化する（http_server が必要）",
+      "type": "bool",
+      "default": "off"
+    },
+    "hc_errors_count": {
+      "description": "異常と判定するエラー数",
+      "type": "int",
+      "default": 5
+    },
+    "hc_retry_failure_count": {
+      "description": "異常と判定するリトライ失敗数",
+      "type": "int",
+      "default": 5
+    },
+    "hc_period": {
+      "description": "ヘルスチェックの集計期間（秒）",
+      "type": "int",
+      "default": 60
+    },
+    "hot_reload": {
+      "description": "SIGHUP / HTTP API による設定のホットリロードを有効化する",
+      "type": "bool"
+    },
+    "hot_reload.ensure_thread_safety": {
+      "description": "ホットリロード時にスレッド安全性を確保する",
+      "type": "bool",
+      "default": "on"
+    },
+    "hot_reload.timeout": {
+      "description": "ホットリロードのウォッチドッグタイムアウト（0 で無効）",
+      "type": "dur",
+      "default": 0
+    },
+    "enable_chunk_trace": {
+      "description": "チャンクトレースを有効化する（FLB_HAVE_CHUNK_TRACE ビルドのみ）",
+      "type": "bool",
+      "default": "off"
+    },
+    "dns.mode": {
+      "description": "DNS 問い合わせのトランスポート",
+      "enum": [
+        "UDP",
+        "TCP"
+      ],
+      "default": "UDP"
+    },
+    "dns.resolver": {
+      "description": "DNS リゾルバ",
+      "enum": [
+        "LEGACY",
+        "ASYNC"
+      ]
+    },
+    "dns.prefer_ipv4": {
+      "description": "IPv4 を優先する",
+      "type": "bool",
+      "default": "off"
+    },
+    "dns.prefer_ipv6": {
+      "description": "IPv6 を優先する",
+      "type": "bool",
+      "default": "off"
+    },
+    "scheduler.cap": {
+      "description": "リトライ待ち時間の上限（秒）",
+      "type": "int",
+      "default": 2000
+    },
+    "scheduler.base": {
+      "description": "リトライ指数バックオフの底",
+      "type": "int",
+      "default": 5
+    },
+    "json.convert_nan_to_null": {
+      "description": "NaN を null に変換する",
+      "type": "bool",
+      "default": false
+    },
+    "json.escape_unicode": {
+      "description": "非 ASCII 文字を \\uXXXX でエスケープする",
+      "type": "bool",
+      "default": true
+    },
+    "sp.convert_from_str_to_num": {
+      "description": "ストリームプロセッサーで数値文字列を数値に変換する",
+      "type": "bool",
+      "default": true
+    },
+    "multiline_buffer_limit": {
+      "description": "マルチラインバッファの上限",
+      "type": "size",
+      "default": "2MB"
+    },
+    "security.fips_mode": {
+      "description": "FIPS モード (5.1+)",
+      "type": "bool",
+      "default": "off"
+    },
+    "http_client.max_header_count": {
+      "description": "HTTP クライアントの最大ヘッダ数",
+      "type": "int",
+      "default": 100
+    },
+    "http_client.max_header_size": {
+      "description": "HTTP クライアントの最大ヘッダサイズ",
+      "type": "size",
+      "default": 65536
+    },
+    "http_client.max_response_size": {
+      "description": "HTTP クライアントの最大レスポンスサイズ",
+      "type": "size",
+      "default": 4194304
+    },
+    "http_client.max_wire_size": {
+      "description": "HTTP クライアントの最大転送サイズ",
+      "type": "size",
+      "default": 67108864
+    },
+    "http_client.response_timeout": {
+      "description": "HTTP クライアントの応答タイムアウト（秒）",
+      "type": "int",
+      "default": 30
+    },
+    "windows.maxstdio": {
+      "description": "同時に開けるファイル数（Windows のみ、512-2048）",
+      "schema": {
+        "allOf": [
+          {
+            "$ref": "#/definitions/integer"
+          }
+        ],
+        "minimum": 512,
+        "maximum": 2048
+      },
+      "default": 512
+    },
+    "storage.path": {
+      "description": "ファイルシステムバッファの保存先ディレクトリ",
+      "type": "str"
+    },
+    "storage.type": {
+      "description": "既定のバッファ方式（不正な値でも Fluent Bit はエラーにしないため候補表示のみ）",
+      "type": "str",
+      "enum": [
+        "memory",
+        "filesystem",
+        "memrb"
+      ]
+    },
+    "storage.sync": {
+      "description": "ファイルシステムへの同期方式",
+      "enum": [
+        "normal",
+        "full"
+      ],
+      "default": "normal",
+      "strictEnum": true
+    },
+    "storage.checksum": {
+      "description": "チャンクの CRC32 チェックサムを有効化する",
+      "type": "bool",
+      "default": "off"
+    },
+    "storage.max_chunks_up": {
+      "description": "メモリ上に保持するチャンク数の上限",
+      "type": "int",
+      "default": 128
+    },
+    "storage.backlog.mem_limit": {
+      "description": "バックログ処理時のメモリ上限",
+      "type": "size",
+      "default": "5M"
+    },
+    "storage.backlog.flush_on_shutdown": {
+      "description": "終了時にバックログをフラッシュする",
+      "type": "bool",
+      "default": "off"
+    },
+    "storage.metrics": {
+      "description": "ストレージのメトリクスを公開する",
+      "type": "bool",
+      "default": "off"
+    },
+    "storage.delete_irrecoverable_chunks": {
+      "description": "破損チャンクを削除する",
+      "type": "bool",
+      "default": "off"
+    },
+    "storage.inherit": {
+      "description": "インプットが storage.type を継承する",
+      "type": "bool",
+      "default": "off"
+    },
+    "storage.keep.rejected": {
+      "description": "送信拒否されたチャンクを保存する",
+      "type": "bool",
+      "default": "off"
+    },
+    "storage.rejected.path": {
+      "description": "拒否チャンクの保存先（storage.path からの相対）",
+      "type": "str",
+      "default": "rejected"
+    },
+    "storage.rejected.limit": {
+      "description": "拒否チャンク保存の上限",
+      "type": "size"
+    },
+    "storage.trim_files": {
+      "description": "チャンクファイルを切り詰める",
+      "type": "bool",
+      "default": "off"
+    },
+    "telemetry": {
+      "description": "テレメトリ設定（metrics.logs.tag_records.{enabled,max_series,max_tag_length}）",
+      "schema": {
+        "type": "object"
+      }
+    }
+  }
+}

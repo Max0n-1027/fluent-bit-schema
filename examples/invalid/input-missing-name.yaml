@@ -1,0 +1,5 @@
+# expect-error: /pipeline/inputs/0
+# fluent-bit: dry-run-error
+pipeline:
+  inputs:
+    - tag: foo

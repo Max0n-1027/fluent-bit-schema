@@ -1,0 +1,41 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: スキーマが data/ から再生成した内容と一致すること
+        run: |
+          npm run generate -- --strict
+          git diff --exit-code -- fluent-bit.schema.json
+
+      - name: Fluent Bit をインストール（data/fluent-bit.version と同じ版）
+        run: |
+          FB_VERSION="$(cat data/fluent-bit.version)"
+          curl -fsSL https://packages.fluentbit.io/fluentbit.key | sudo gpg --dearmor -o /usr/share/keyrings/fluentbit-keyring.gpg
+          echo "deb [signed-by=/usr/share/keyrings/fluentbit-keyring.gpg] https://packages.fluentbit.io/ubuntu/noble noble main" \
+            | sudo tee /etc/apt/sources.list.d/fluent-bit.list
+          sudo apt-get update
+          sudo apt-get install -y "fluent-bit=${FB_VERSION}"
+          /opt/fluent-bit/bin/fluent-bit --version
+
+      - name: テスト（スキーマ単体 + Fluent Bit 実機との整合性）
+        run: npm test
+        env:
+          FLUENT_BIT: /opt/fluent-bit/bin/fluent-bit

@@ -1,0 +1,10 @@
+# expect-error: /pipeline/inputs/0/mem_buf_limit
+# fluent-bit: dry-run-error
+pipeline:
+  inputs:
+    - name: tail
+      path: /var/log/*.log
+      mem_buf_limit: lots
+  outputs:
+    - name: null
+      match: "*"

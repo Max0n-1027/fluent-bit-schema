@@ -1,0 +1,14 @@
+# classic 形式から移行した設定のように大文字を含むキーも Fluent Bit は受け付ける。
+# スキーマでは大文字を含むキーは検証せずに通す（name だけは小文字で書くとプラグイン固有の検証が効く）。
+service:
+  Flush: 1
+  Log_Level: info
+pipeline:
+  inputs:
+    - name: dummy
+      Tag: app
+      Samples: 1
+  outputs:
+    - Name: stdout
+      Match: "*"
+      Format: json_lines

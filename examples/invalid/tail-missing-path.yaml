@@ -1,0 +1,9 @@
+# expect-error: /pipeline/inputs/0
+# fluent-bit: runtime-error
+pipeline:
+  inputs:
+    - name: tail
+      tag: foo
+  outputs:
+    - name: null
+      match: "*"

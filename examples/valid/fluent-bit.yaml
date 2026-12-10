@@ -1,0 +1,97 @@
+# yaml-language-server: $schema=../../fluent-bit.schema.json
+env:
+  FLUSH_INTERVAL: 1
+  LOKI_HOST: loki.example.local
+
+includes:
+  - parsers.yaml
+
+service:
+  flush: ${FLUSH_INTERVAL}
+  grace: 5
+  daemon: off
+  log_level: info
+  http_server: on
+  http_listen: 0.0.0.0
+  http_port: 2020
+  health_check: on
+  hot_reload: on
+  storage.path: /var/lib/fluent-bit/storage
+  storage.sync: normal
+  storage.backlog.mem_limit: 5M
+  storage.max_chunks_up: 128
+
+pipeline:
+  inputs:
+    - name: tail
+      tag: kube.*
+      path: /var/log/containers/*.log
+      multiline.parser: [docker, cri]
+      db: /var/lib/fluent-bit/tail.db
+      mem_buf_limit: 50MB
+      skip_long_lines: on
+      refresh_interval: 10
+      storage.type: filesystem
+      processors:
+        logs:
+          - name: content_modifier
+            action: upsert
+            key: cluster
+            value: prod
+            condition:
+              op: and
+              rules:
+                - field: $stream
+                  op: eq
+                  value: stderr
+                - field: $code
+                  op: in
+                  value: ["500", "502", "503"]
+
+    - name: node_exporter_metrics
+      tag: node_metrics
+      scrape_interval: 2
+
+    - name: forward
+      listen: 0.0.0.0
+      port: 24224
+
+  filters:
+    - name: kubernetes
+      match: kube.*
+      merge_log: on
+      keep_log: off
+      k8s-logging.parser: on
+
+    - name: grep
+      match: kube.*
+      exclude:
+        - log ^\s*$
+        - log healthz
+
+    - name: modify
+      match_regex: ^kube\..*$
+      rename: log message
+      condition: Key_Exists message
+
+  outputs:
+    - name: loki
+      match: kube.*
+      host: ${LOKI_HOST}
+      port: 3100
+      labels: job=fluent-bit, $kubernetes['namespace_name']
+      line_format: json
+      tls: on
+      tls.verify: off
+      retry_limit: no_limits
+      workers: 2
+
+    - name: prometheus_exporter
+      match: node_metrics
+      port: 2021
+      add_label:
+        - app fluent-bit
+
+    - name: stdout
+      match: "*"
+      format: json_lines

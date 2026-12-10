@@ -1,0 +1,9 @@
+# expect-error: /pipeline/outputs/0/format
+# fluent-bit: runtime-error
+pipeline:
+  inputs:
+    - name: dummy
+  outputs:
+    - name: stdout
+      match: "*"
+      format: yaml

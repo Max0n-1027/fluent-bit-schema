@@ -1,0 +1,4 @@
+# expect-error: /service/log_level
+# fluent-bit: dry-run-error
+service:
+  log_level: verbose

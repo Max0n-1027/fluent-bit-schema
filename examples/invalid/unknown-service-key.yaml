@@ -1,0 +1,4 @@
+# expect-error: /service
+# fluent-bit: accepted (未知の service キーは黙って無視される)
+service:
+  flsh: 1

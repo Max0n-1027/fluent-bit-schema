@@ -1,0 +1,9 @@
+# expect-error: /pipeline/inputs/0
+# fluent-bit: dry-run-error
+pipeline:
+  inputs:
+    - name: syslog
+      allow_nul_terminated_messages: true
+  outputs:
+    - name: null
+      match: "*"
