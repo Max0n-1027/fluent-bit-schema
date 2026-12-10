@@ -3,9 +3,13 @@
 //
 //   FLUENT_BIT=/path/to/fluent-bit npm run probe
 //
+// プラグインの構成は OS によって異なるため（Windows 専用の winevtlog、Linux 専用の systemd など）、
+// Linux と Windows でそれぞれ実行して両方のデータを data/ に置く。<platform> は実行した OS
+// （linux / windows / macos。環境変数 FLUENT_BIT_PLATFORM で上書き可）。
+//
 // 出力:
-//   data/fluent-bit-<version>.plugins.json  `fluent-bit -J` の出力（全プラグインのプロパティ定義）
-//   data/fluent-bit-<version>.probe.json    `--dry-run` で調べた挙動
+//   data/fluent-bit-<version>-<platform>.plugins.json  `fluent-bit -J` の出力（全プラグインのプロパティ定義）
+//   data/fluent-bit-<version>-<platform>.probe.json    `--dry-run` で調べた挙動
 //       strict : 未知のプロパティをエラーにするプラグイン（config map による検査あり）
 //       multi  : YAML のリストで複数の値を指定できるプロパティ
 //                （それ以外のプロパティにリストを書くと "is set N times" エラーになる）
@@ -17,7 +21,7 @@
 //   data/fluent-bit.version                 プローブした Fluent Bit のバージョン
 
 import { execFile } from 'node:child_process';
-import { mkdtemp, rm, writeFile, mkdir } from 'node:fs/promises';
+import { mkdtemp, rm, writeFile, mkdir, readFile } from 'node:fs/promises';
 import { tmpdir, cpus } from 'node:os';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -27,6 +31,8 @@ import YAML from 'yaml';
 const run = promisify(execFile);
 const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const FLUENT_BIT = process.env.FLUENT_BIT || 'fluent-bit';
+const PLATFORM = process.env.FLUENT_BIT_PLATFORM
+  || ({ win32: 'windows', darwin: 'macos' }[process.platform] ?? process.platform);
 const KINDS = ['inputs', 'filters', 'outputs', 'processors', 'customs'];
 const SKIP_TYPES = new Set(['prefixed string', 'deprecated', 'variant']);
 const GENERIC = /^(host|port|listen|http2|buffer_max_size|buffer_chunk_size|max_connections|workers|ipv6|tls(\..+)?|net\..+|oauth2\..+|http_server\..+)$/i;
@@ -101,7 +107,11 @@ async function main() {
   if (help.code !== 0) throw new Error(`fluent-bit -J failed:\n${help.out}`);
   const plugins = JSON.parse(help.out.slice(help.out.indexOf('{')));
   const version = plugins['fluent-bit'].version;
-  console.log(`Fluent Bit ${version}`);
+  console.log(`Fluent Bit ${version} (${PLATFORM})`);
+  const current = await readFile(join(ROOT, 'data', 'fluent-bit.version'), 'utf8').catch(() => null);
+  if (current && current.trim() !== version) {
+    console.warn(`注意: data/fluent-bit.version は ${current.trim()}。他の OS のデータも ${version} で取り直すこと`);
+  }
 
   const dir = await mkdtemp(join(tmpdir(), 'fb-probe-'));
   const jobs = [];
@@ -153,8 +163,9 @@ async function main() {
   for (const kind of KINDS) probe.strict[kind].sort();
 
   await mkdir(join(ROOT, 'data'), { recursive: true });
-  await writeFile(join(ROOT, 'data', `fluent-bit-${version}.plugins.json`), JSON.stringify(plugins, null, 2) + '\n');
-  await writeFile(join(ROOT, 'data', `fluent-bit-${version}.probe.json`), JSON.stringify(probe, null, 2) + '\n');
+  const base = join(ROOT, 'data', `fluent-bit-${version}-${PLATFORM}`);
+  await writeFile(`${base}.plugins.json`, JSON.stringify(plugins, null, 2) + '\n');
+  await writeFile(`${base}.probe.json`, JSON.stringify({ platform: PLATFORM, ...probe }, null, 2) + '\n');
   await writeFile(join(ROOT, 'data', 'fluent-bit.version'), version + '\n');
 
   for (const kind of KINDS) {

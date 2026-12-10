@@ -1,0 +1,11 @@
+# expect-error: /pipeline/inputs/0
+# fluent-bit: dry-run-error
+# platform: windows
+# winevtlog のプロパティ名の誤り（正しくは channels）
+pipeline:
+  inputs:
+    - name: winevtlog
+      channel: Application
+  outputs:
+    - name: stdout
+      match: "*"

@@ -1,0 +1,278 @@
+{
+  "platform": "linux",
+  "version": "5.2.1",
+  "strict": {
+    "inputs": [
+      "blob",
+      "collectd",
+      "cpu",
+      "disk",
+      "docker",
+      "docker_events",
+      "dummy",
+      "elasticsearch",
+      "event_type",
+      "exec",
+      "exec_wasi",
+      "fluentbit_metrics",
+      "forward",
+      "gpu_metrics",
+      "head",
+      "health",
+      "http",
+      "kafka",
+      "kmsg",
+      "kubernetes_events",
+      "mem",
+      "mqtt",
+      "netif",
+      "nginx_metrics",
+      "node_exporter_metrics",
+      "opentelemetry",
+      "podman_metrics",
+      "proc",
+      "process_exporter_metrics",
+      "prometheus_remote_write",
+      "prometheus_scrape",
+      "prometheus_textfile",
+      "random",
+      "serial",
+      "splunk",
+      "statsd",
+      "stdin",
+      "syslog",
+      "systemd",
+      "tail",
+      "tcp",
+      "thermal",
+      "udp"
+    ],
+    "filters": [
+      "alter_size",
+      "aws",
+      "checklist",
+      "ecs",
+      "expect",
+      "geoip2",
+      "grep",
+      "kubernetes",
+      "log_to_metrics",
+      "lua",
+      "modify",
+      "multiline",
+      "nest",
+      "nightfall",
+      "parser",
+      "record_modifier",
+      "rewrite_tag",
+      "stdout",
+      "sysinfo",
+      "throttle",
+      "type_converter",
+      "wasm"
+    ],
+    "outputs": [
+      "arvancloud_cloudlogs",
+      "azure",
+      "azure_blob",
+      "azure_kusto",
+      "azure_logs_ingestion",
+      "bigquery",
+      "chronicle",
+      "cloudwatch_logs",
+      "counter",
+      "datadog",
+      "es",
+      "exit",
+      "file",
+      "flowcounter",
+      "forward",
+      "gcs",
+      "gelf",
+      "http",
+      "influxdb",
+      "kafka",
+      "kafka-rest",
+      "kinesis_firehose",
+      "kinesis_streams",
+      "lib",
+      "logdna",
+      "loki",
+      "nats",
+      "nrlogs",
+      "null",
+      "opensearch",
+      "opentelemetry",
+      "oracle_log_analytics",
+      "plot",
+      "prometheus_exporter",
+      "prometheus_remote_write",
+      "s3",
+      "skywalking",
+      "slack",
+      "splunk",
+      "stackdriver",
+      "stdout",
+      "syslog",
+      "tcp",
+      "td",
+      "udp",
+      "vivo_exporter",
+      "websocket"
+    ],
+    "processors": [
+      "content_modifier",
+      "cumulative_to_delta",
+      "fts",
+      "journald_otel",
+      "labels",
+      "metrics_selector",
+      "opentelemetry_envelope",
+      "sampling",
+      "sql",
+      "tda"
+    ],
+    "customs": [
+      "calyptia"
+    ]
+  },
+  "multi": {
+    "inputs": {
+      "systemd": [
+        "systemd_filter"
+      ],
+      "tail": [
+        "multiline.parser"
+      ],
+      "http": [
+        "success_header"
+      ],
+      "splunk": [
+        "success_header"
+      ],
+      "forward": [
+        "security.users"
+      ]
+    },
+    "filters": {
+      "checklist": [
+        "record"
+      ],
+      "ecs": [
+        "add"
+      ],
+      "record_modifier": [
+        "record",
+        "remove_key",
+        "allowlist_key",
+        "whitelist_key"
+      ],
+      "type_converter": [
+        "int_key",
+        "uint_key",
+        "float_key",
+        "str_key"
+      ],
+      "modify": [
+        "set",
+        "add",
+        "remove",
+        "remove_wildcard",
+        "remove_regex",
+        "move_to_start",
+        "move_to_end",
+        "rename",
+        "hard_rename",
+        "copy",
+        "hard_copy",
+        "condition"
+      ],
+      "multiline": [
+        "multiline.parser"
+      ],
+      "nest": [
+        "wildcard"
+      ],
+      "parser": [
+        "parser"
+      ],
+      "expect": [
+        "key_exists",
+        "key_not_exists",
+        "key_val_is_null",
+        "key_val_is_not_null",
+        "key_val_eq"
+      ],
+      "grep": [
+        "regex",
+        "exclude"
+      ],
+      "rewrite_tag": [
+        "rule"
+      ],
+      "log_to_metrics": [
+        "regex",
+        "exclude",
+        "add_label",
+        "label_field",
+        "bucket"
+      ],
+      "geoip2": [
+        "lookup_key",
+        "record"
+      ]
+    },
+    "outputs": {
+      "datadog": [
+        "header"
+      ],
+      "forward": [
+        "add_option"
+      ],
+      "http": [
+        "header"
+      ],
+      "influxdb": [
+        "http_header"
+      ],
+      "loki": [
+        "header"
+      ],
+      "oracle_log_analytics": [
+        "oci_la_global_metadata",
+        "oci_la_metadata"
+      ],
+      "splunk": [
+        "event_field"
+      ],
+      "syslog": [
+        "syslog_sd_key"
+      ],
+      "websocket": [
+        "header"
+      ],
+      "opentelemetry": [
+        "add_label",
+        "header",
+        "logs_body_key"
+      ],
+      "prometheus_exporter": [
+        "add_label"
+      ],
+      "prometheus_remote_write": [
+        "add_label",
+        "header"
+      ],
+      "chronicle": [
+        "label"
+      ]
+    },
+    "processors": {},
+    "customs": {
+      "calyptia": [
+        "add_label"
+      ]
+    }
+  },
+  "unknown": []
+}

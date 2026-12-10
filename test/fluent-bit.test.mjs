@@ -2,6 +2,9 @@
 // FLUENT_BIT 環境変数に fluent-bit の実行ファイル（またはラッパー）を指定したときだけ実行する。
 //
 //   FLUENT_BIT=/opt/fluent-bit/bin/fluent-bit npm test
+//
+// プラグインの構成は OS で異なるため、実行中の OS の Fluent Bit にないプラグイン・プロパティ
+// （Linux での winevtlog や tls.windows.*、Windows での systemd など）は確認の対象から外す。
 
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
@@ -10,10 +13,13 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import YAML from 'yaml';
 import {
-  PLUGINS, OVERRIDES, FLUENT_BIT, loadExamples, dryRun, startBriefly, pool, allowedProperties,
+  PLUGINS, PLATFORM, OVERRIDES, FLUENT_BIT, EXAMPLES_DIR, loadExamples, dryRun, startBriefly, pool,
+  allowedProperties, isForeignKey, hasPlugin,
 } from './helpers.mjs';
 
-const skip = FLUENT_BIT ? false : 'FLUENT_BIT が未設定のためスキップ';
+const skip = !FLUENT_BIT ? 'FLUENT_BIT が未設定のためスキップ'
+  : !PLUGINS ? `${PLATFORM} 版の data/fluent-bit-*-${PLATFORM}.plugins.json がないためスキップ（npm run probe で作成）`
+    : false;
 const CONCURRENCY = 8;
 
 const tmp = mkdtempSync(join(tmpdir(), 'fb-schema-test-'));
@@ -31,13 +37,18 @@ function writeConfig(config) {
 
 const showErrors = (res) => (res.errors.length ? res.errors : res.out.split('\n').slice(-5)).join('\n');
 
+// サンプルは examples/ を作業ディレクトリにして実行する（env の file:// の相対パスなどの基準）
+const forThisPlatform = (ex) => !ex.meta.platform || ex.meta.platform === PLATFORM;
+const dryRunExample = (ex) => dryRun(ex.path, { cwd: EXAMPLES_DIR });
+const startExample = (ex) => startBriefly(ex.path, undefined, { cwd: EXAMPLES_DIR });
+
 // ---------------------------------------------------------------------------
 // サンプル
 // ---------------------------------------------------------------------------
 
 test('valid のサンプルはすべて fluent-bit --dry-run を通る', { skip }, async () => {
-  const examples = loadExamples('valid');
-  const results = await pool(examples, CONCURRENCY, (ex) => dryRun(ex.path));
+  const examples = loadExamples('valid').filter(forThisPlatform);
+  const results = await pool(examples, CONCURRENCY, dryRunExample);
   const failures = examples
     .map((ex, i) => [ex, results[i]])
     .filter(([, r]) => r.code !== 0 || r.errors.length)
@@ -46,12 +57,12 @@ test('valid のサンプルはすべて fluent-bit --dry-run を通る', { skip 
 });
 
 test('invalid のサンプルは先頭コメントに書いた通りの挙動を Fluent Bit が示す', { skip }, async () => {
-  const examples = loadExamples('invalid');
+  const examples = loadExamples('invalid').filter(forThisPlatform);
   const failures = [];
   await pool(examples, CONCURRENCY, async (ex) => {
     const expected = ex.meta['fluent-bit'];
     if (!expected) { failures.push(`${ex.file}: "# fluent-bit: ..." がない`); return; }
-    const dry = await dryRun(ex.path);
+    const dry = await dryRunExample(ex);
     const dryFailed = dry.code !== 0 || dry.errors.length > 0;
     if (expected === 'dry-run-error') {
       if (!dryFailed) failures.push(`${ex.file}: dry-run でエラーになるはずが成功した`);
@@ -59,7 +70,7 @@ test('invalid のサンプルは先頭コメントに書いた通りの挙動を
     }
     if (dryFailed) { failures.push(`${ex.file}: dry-run が失敗した (期待: ${expected})\n${showErrors(dry)}`); return; }
     if (expected === 'not-checked') return;
-    const run = await startBriefly(ex.path);
+    const run = await startExample(ex);
     if (expected === 'runtime-error' && run.errors.length === 0) failures.push(`${ex.file}: 起動時にエラーになるはずがならなかった`);
     if (expected === 'accepted' && run.errors.length > 0) failures.push(`${ex.file}: 受け付けられるはずがエラーになった\n${showErrors(run)}`);
   });
@@ -137,10 +148,9 @@ const KIND_DEFINITION = { inputs: 'input', filters: 'filter', outputs: 'output',
 
 for (const [kind, definition] of Object.entries(KIND_DEFINITION)) {
   test(`${kind}: スキーマが許可する全プロパティ（複数値はリスト）を fluent-bit --dry-run が受け付ける`, { skip }, async () => {
-    // Windows 専用（tls.windows.* など）は Linux 版では受け付けないため除外
     const cases = allowedProperties(definition)
-      .filter(({ name }) => (PLUGINS[kind] ?? []).some((p) => p.name === name))
-      .map((c) => ({ ...c, keys: c.keys.filter((k) => !/(^|\.)windows\./.test(k)) }));
+      .filter(({ name }) => hasPlugin(kind, name))
+      .map((c) => ({ ...c, keys: c.keys.filter((k) => !isForeignKey(kind, c.name, k)) }));
     assert.ok(cases.length > 0);
     const failures = [];
     await pool(cases, CONCURRENCY, async ({ name, keys, multi }) => {
@@ -204,7 +214,7 @@ function enumConfig({ kind, name, prop }, value) {
 }
 
 test('strictEnum の値はすべて Fluent Bit で有効、それ以外の値はエラーになる', { skip }, async () => {
-  const cases = strictEnums().flatMap((e) => [
+  const cases = strictEnums().filter((e) => hasPlugin(e.kind, e.name) && !isForeignKey(e.kind, e.name, e.prop)).flatMap((e) => [
     ...e.values.map((value) => ({ ...e, value, expectError: false })),
     { ...e, value: 'zz_invalid_value', expectError: true },
   ]);
@@ -252,7 +262,7 @@ test('required の項目は省略すると初期化に失敗する（すべて�
   const cases = [];
   for (const [kind, plugins] of Object.entries(OVERRIDES.plugins)) {
     for (const [name, def] of Object.entries(plugins)) {
-      if (!def.required) continue;
+      if (!def.required || !hasPlugin(kind, name)) continue;
       const full = REQUIRED_CASES[`${kind}/${name}`];
       assert.ok(full, `REQUIRED_CASES に ${kind}/${name} がない`);
       cases.push({ kind, name, omit: null, props: full });

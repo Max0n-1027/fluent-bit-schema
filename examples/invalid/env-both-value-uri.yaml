@@ -3,4 +3,4 @@
 env:
   - name: A
     value: x
-    uri: file:///etc/hostname
+    uri: file://files/api-token.txt

@@ -1,0 +1,30 @@
+# yaml-language-server: $schema=../../fluent-bit.schema.json
+# platform: linux
+# Linux 版にだけあるプラグイン・プロパティの例
+pipeline:
+  inputs:
+    - name: systemd
+      tag: host.systemd
+      systemd_filter: _SYSTEMD_UNIT=docker.service
+      read_from_tail: on
+
+    - name: tail
+      tag: app.*
+      path: /var/log/app/*.log
+      inotify_watcher: off
+      file_cache_advise: on
+
+    - name: node_exporter_metrics
+      tag: node_metrics
+      scrape_interval: 2
+
+    - name: kmsg
+      tag: kernel
+
+  outputs:
+    - name: prometheus_exporter
+      match: node_metrics
+      port: 2021
+
+    - name: stdout
+      match: "*"

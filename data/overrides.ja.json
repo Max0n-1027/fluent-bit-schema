@@ -1,5 +1,5 @@
 {
-  "$comment": "手書きの日本語説明・補完候補。プロパティの存在と型は data/fluent-bit-<version>.plugins.json（fluent-bit -J）が正となる。enum は補完候補で、strictEnum: true のものだけ値を制限する（test/fluent-bit.test.mjs で実機確認）。required は実機で未指定時にエラーになることを確認したもの。",
+  "$comment": "手書きの日本語説明・補完候補。プロパティの存在と型は data/fluent-bit-<version>-<os>.plugins.json（OS ごとの fluent-bit -J）が正となる。enum は補完候補で、strictEnum: true のものだけ値を制限する（test/fluent-bit.test.mjs で実機確認）。required は実機で未指定時にエラーになることを確認したもの。",
   "common": {
     "inputs": {
       "tag": {
@@ -476,6 +476,14 @@
           },
           "generic.encoding": {
             "description": "入力ファイルの文字コード（ShiftJIS 等）"
+          },
+          "windows.path_encoding": {
+            "description": "パスの文字コード。utf-8 でパスを UTF-8 として扱い Windows のワイド文字 API を使う。既定の ansi は従来どおりのコードページ",
+            "enum": [
+              "ansi",
+              "utf-8"
+            ],
+            "strictEnum": true
           }
         }
       },
@@ -1767,6 +1775,147 @@
           },
           "tls.ciphers": {
             "description": "使用する暗号スイート（OpenSSL 形式）"
+          }
+        }
+      },
+      "winlog": {
+        "description": "Windows イベントログを読み込む（旧 API。新規には winevtlog を推奨）",
+        "properties": {
+          "channels": {
+            "description": "読み込むチャンネル（カンマ区切り。例: Application,System,Security）"
+          },
+          "db": {
+            "description": "読み込み位置を保存するデータベースファイル"
+          },
+          "interval_sec": {
+            "description": "各チャンネルのポーリング間隔"
+          },
+          "interval_nsec": {
+            "description": "ポーリング間隔の秒未満部分（ナノ秒）"
+          },
+          "string_inserts": {
+            "description": "StringInserts をレコードに含める"
+          },
+          "use_ansi": {
+            "description": "イベントメッセージを ANSI エンコーディングで扱う"
+          }
+        }
+      },
+      "winevtlog": {
+        "description": "Windows イベントログを読み込む（winevt.h API）",
+        "properties": {
+          "channels": {
+            "description": "読み込むチャンネル（カンマ区切り。例: Application,System,Security）"
+          },
+          "db": {
+            "description": "読み込み位置を保存するデータベースファイル"
+          },
+          "interval_sec": {
+            "description": "各チャンネルのポーリング間隔"
+          },
+          "interval_nsec": {
+            "description": "ポーリング間隔の秒未満部分（ナノ秒）"
+          },
+          "string_inserts": {
+            "description": "StringInserts をレコードに含める"
+          },
+          "use_ansi": {
+            "description": "イベントメッセージを ANSI エンコーディングで扱う"
+          },
+          "event_data_as_map": {
+            "description": "EventData をプロバイダーのメタデータを使って名前付きのマップとして出力する（StringInserts の代わり）"
+          },
+          "read_existing_events": {
+            "description": "起動時にチャンネルの既存イベントを最古から読む"
+          },
+          "render_event_as_xml": {
+            "description": "イベントを XML として出力する（System と Message フィールド）"
+          },
+          "render_event_as_text": {
+            "description": "イベントを改行区切りの key=value テキストとして出力する"
+          },
+          "render_event_text_key": {
+            "description": "render_event_as_text 有効時に使うレコードのキー名"
+          },
+          "ignore_missing_channels": {
+            "description": "存在しないチャンネルを無視する"
+          },
+          "event_query": {
+            "description": "イベントを絞り込む XPath クエリ"
+          },
+          "read_limit_per_cycle": {
+            "description": "1 回の収集で読み込む上限サイズ"
+          },
+          "remote.server": {
+            "description": "リモートのイベントログを読む場合のサーバー名"
+          },
+          "remote.domain": {
+            "description": "リモートアクセスのドメイン名"
+          },
+          "remote.username": {
+            "description": "リモートアクセスのユーザー名"
+          },
+          "remote.password": {
+            "description": "リモートアクセスのパスワード（環境変数参照を推奨）"
+          }
+        }
+      },
+      "winstat": {
+        "description": "Windows のシステム統計（CPU・メモリ等）を収集する",
+        "properties": {
+          "interval_sec": {
+            "description": "収集間隔"
+          },
+          "interval_nsec": {
+            "description": "収集間隔の秒未満部分（ナノ秒）"
+          }
+        }
+      },
+      "windows_exporter_metrics": {
+        "description": "Windows のメトリクスを Prometheus 互換で収集する（windows_exporter 相当）",
+        "properties": {
+          "scrape_interval": {
+            "description": "収集間隔（秒）"
+          },
+          "enable_collector": {
+            "description": "有効にするコレクター"
+          },
+          "metrics": {
+            "description": "有効にするメトリクス（カンマ区切り）"
+          }
+        }
+      },
+      "event_tracing_windows": {
+        "description": "Event Tracing for Windows (ETW) のイベントを収集する",
+        "properties": {
+          "provider_guid": {
+            "description": "有効にする ETW プロバイダーの GUID"
+          },
+          "provider_name": {
+            "description": "有効にする ETW プロバイダー名"
+          },
+          "session_name": {
+            "description": "ETW リアルタイムセッション名"
+          },
+          "session_type": {
+            "description": "セッション種別。provider: プロバイダーのリアルタイム受信 / system: カーネルのシステムロガー",
+            "enum": [
+              "provider",
+              "system"
+            ]
+          },
+          "stale_session_action": {
+            "description": "同名のセッションが既にある場合の動作。stop: 既存を止めて再試行 / fail: エラー",
+            "enum": [
+              "stop",
+              "fail"
+            ]
+          },
+          "level": {
+            "description": "ETW プロバイダーのレベル"
+          },
+          "kernel_flags": {
+            "description": "session_type: system で使うカーネルフラグ（カンマ区切り）"
           }
         }
       }

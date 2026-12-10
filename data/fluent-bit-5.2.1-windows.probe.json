@@ -1,50 +1,36 @@
 {
+  "platform": "windows",
   "version": "5.2.1",
   "strict": {
     "inputs": [
       "blob",
-      "collectd",
-      "cpu",
-      "disk",
-      "docker",
-      "docker_events",
       "dummy",
       "elasticsearch",
+      "event_tracing_windows",
       "event_type",
       "exec",
-      "exec_wasi",
       "fluentbit_metrics",
       "forward",
-      "gpu_metrics",
-      "head",
-      "health",
       "http",
       "kafka",
-      "kmsg",
       "kubernetes_events",
-      "mem",
-      "mqtt",
-      "netif",
       "nginx_metrics",
-      "node_exporter_metrics",
       "opentelemetry",
-      "podman_metrics",
-      "proc",
-      "process_exporter_metrics",
       "prometheus_remote_write",
       "prometheus_scrape",
       "prometheus_textfile",
       "random",
-      "serial",
       "splunk",
       "statsd",
       "stdin",
       "syslog",
-      "systemd",
       "tail",
       "tcp",
-      "thermal",
-      "udp"
+      "udp",
+      "windows_exporter_metrics",
+      "winevtlog",
+      "winlog",
+      "winstat"
     ],
     "filters": [
       "alter_size",
@@ -76,7 +62,6 @@
       "azure_blob",
       "azure_kusto",
       "azure_logs_ingestion",
-      "bigquery",
       "chronicle",
       "cloudwatch_logs",
       "counter",
@@ -91,19 +76,16 @@
       "http",
       "influxdb",
       "kafka",
-      "kafka-rest",
       "kinesis_firehose",
       "kinesis_streams",
       "lib",
       "logdna",
       "loki",
-      "nats",
       "nrlogs",
       "null",
       "opensearch",
       "opentelemetry",
       "oracle_log_analytics",
-      "plot",
       "prometheus_exporter",
       "prometheus_remote_write",
       "s3",
@@ -114,7 +96,6 @@
       "stdout",
       "syslog",
       "tcp",
-      "td",
       "udp",
       "vivo_exporter",
       "websocket"
@@ -137,9 +118,6 @@
   },
   "multi": {
     "inputs": {
-      "systemd": [
-        "systemd_filter"
-      ],
       "tail": [
         "multiline.parser"
       ],
@@ -148,6 +126,10 @@
       ],
       "splunk": [
         "success_header"
+      ],
+      "windows_exporter_metrics": [
+        "enable_collector",
+        "performancecounter"
       ],
       "forward": [
         "security.users"

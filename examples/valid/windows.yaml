@@ -1,0 +1,41 @@
+# yaml-language-server: $schema=../../fluent-bit.schema.json
+# platform: windows
+# Windows 版にだけあるプラグイン・プロパティの例
+service:
+  flush: 1
+  windows.maxstdio: 2048
+
+pipeline:
+  inputs:
+    - name: winevtlog
+      tag: winlog.*
+      channels: Application,System
+      interval_sec: 1
+      db: C:\fluent-bit\winevtlog.sqlite
+      render_event_as_xml: false
+      read_existing_events: off
+
+    - name: windows_exporter_metrics
+      tag: windows_metrics
+      scrape_interval: 10
+      enable_collector:
+        - cpu
+        - memory
+
+    - name: tail
+      tag: app.*
+      path: C:\logs\app\*.log
+      windows.path_encoding: utf-8
+
+  outputs:
+    - name: prometheus_exporter
+      match: windows_metrics
+      port: 2021
+
+    - name: http
+      match: winlog.*
+      host: logs.example.local
+      port: 443
+      tls: on
+      tls.windows.certstore_name: My
+      tls.windows.use_enterprise_store: off

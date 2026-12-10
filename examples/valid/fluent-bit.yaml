@@ -48,8 +48,8 @@ pipeline:
                   op: in
                   value: ["500", "502", "503"]
 
-    - name: node_exporter_metrics
-      tag: node_metrics
+    - name: fluentbit_metrics
+      tag: fb_metrics
       scrape_interval: 2
 
     - name: forward
@@ -87,7 +87,7 @@ pipeline:
       workers: 2
 
     - name: prometheus_exporter
-      match: node_metrics
+      match: fb_metrics
       port: 2021
       add_label:
         - app fluent-bit

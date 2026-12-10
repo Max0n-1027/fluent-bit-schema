@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import Ajv from 'ajv';
-import { SCHEMA, PLUGINS, OVERRIDES, compileSchema, loadExamples, parseYamlVariants, allowedProperties } from './helpers.mjs';
+import { SCHEMA, PLUGINS_BY_PLATFORM, OVERRIDES, compileSchema, loadExamples, parseYamlVariants, allowedProperties } from './helpers.mjs';
 
 const validate = compileSchema();
 
@@ -17,6 +17,24 @@ test('スキーマが draft-07 として妥当で strict モードでもコン�
   const ajv = new Ajv({ strict: true, strictTypes: false, strictTuples: false, strictRequired: false, allowMatchingProperties: true });
   assert.equal(ajv.validateSchema(SCHEMA), true, JSON.stringify(ajv.errors));
   ajv.compile(SCHEMA);
+});
+
+test('すべての pattern が正規表現として有効（u フラグあり・なしの両方。エディタによって使い分けられるため）', () => {
+  const bad = [];
+  (function walk(node, path) {
+    if (!node || typeof node !== 'object') return;
+    for (const [key, value] of Object.entries(node)) {
+      const patterns = key === 'pattern' && typeof value === 'string' ? [value]
+        : key === 'patternProperties' ? Object.keys(value) : [];
+      for (const pattern of patterns) {
+        for (const flags of ['', 'u']) {
+          try { new RegExp(pattern, flags); } catch (err) { bad.push(`${path}/${key} (${flags || 'no flag'}): ${err.message}`); }
+        }
+      }
+      walk(value, `${path}/${key}`);
+    }
+  })(SCHEMA, '#');
+  assert.deepEqual(bad, []);
 });
 
 for (const ex of loadExamples('valid')) {
@@ -50,7 +68,8 @@ test('Fluent Bit が示す全プロパティの既定値をスキーマが受け
   for (const [kind, definition] of Object.entries(kinds)) {
     const section = kind;
     const allowed = new Map(allowedProperties(definition).map((c) => [c.name, new Set(c.keys)]));
-    for (const plugin of PLUGINS[kind]) {
+    // 全 OS 分（同名プラグインは OS ごとに既定値が違うことがあるので、それぞれ確認する）
+    for (const [platform, plugins] of Object.entries(PLUGINS_BY_PLATFORM)) for (const plugin of plugins[kind]) {
       const keys = allowed.get(plugin.name);
       // 必須項目はダミー値で埋め、型の検査だけを見る
       const sample = { operation: 'nest', rule: '$key ^value$ new_tag false' };
@@ -63,7 +82,7 @@ test('Fluent Bit が示す全プロパティの既定値をスキーマが受け
       }
       const item = { name: plugin.name, ...(kind === 'inputs' ? {} : { match: '*' }), ...props };
       const doc = { pipeline: { [section]: [item] } };
-      if (!validate(doc)) failures.push(`${kind}/${plugin.name}:\n  ${summarize(validate.errors)}`);
+      if (!validate(doc)) failures.push(`${platform}: ${kind}/${plugin.name}:\n  ${summarize(validate.errors)}`);
     }
   }
   assert.deepEqual(failures, []);

@@ -9,7 +9,7 @@ permissions:
   contents: read
 
 jobs:
-  test:
+  linux:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v7
@@ -39,3 +39,38 @@ jobs:
         run: npm test
         env:
           FLUENT_BIT: /opt/fluent-bit/bin/fluent-bit
+
+  windows:
+    runs-on: windows-2025
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+
+      - run: npm ci
+
+      - name: スキーマが data/ から再生成した内容と一致すること
+        shell: bash
+        run: |
+          npm run generate -- --strict
+          git diff --exit-code -- fluent-bit.schema.json
+
+      - name: Fluent Bit をダウンロード（data/fluent-bit.version と同じ版の公式 zip）
+        shell: pwsh
+        run: |
+          $version = (Get-Content data/fluent-bit.version -Raw).Trim()
+          $name = "fluent-bit-$version-win64"
+          $zip = Join-Path $env:RUNNER_TEMP "$name.zip"
+          curl.exe -fsSLo $zip "https://packages.fluentbit.io/windows/$name.zip"
+          $expected = (curl.exe -fsSL "https://packages.fluentbit.io/windows/$name.zip.sha256").Trim().Split(' ')[0]
+          $actual = (Get-FileHash $zip -Algorithm SHA256).Hash
+          if ($actual -ne $expected) { throw "SHA256 が一致しない: $actual / $expected" }
+          Expand-Archive $zip -DestinationPath $env:RUNNER_TEMP
+          $exe = Join-Path $env:RUNNER_TEMP "$name\bin\fluent-bit.exe"
+          & $exe --version
+          "FLUENT_BIT=$exe" | Out-File -Append -Encoding utf8 $env:GITHUB_ENV
+
+      - name: テスト（スキーマ単体 + Fluent Bit 実機との整合性）
+        run: npm test

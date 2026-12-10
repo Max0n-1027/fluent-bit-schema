@@ -4,14 +4,16 @@
 //   npm run generate
 //
 // 入力:
-//   data/fluent-bit.version                  対象の Fluent Bit バージョン
-//   data/fluent-bit-<version>.plugins.json   `fluent-bit -J` の出力（プロパティの存在と型の正）
-//   data/fluent-bit-<version>.probe.json     `--dry-run` で調べた挙動（scripts/probe-fluent-bit.mjs）
+//   data/fluent-bit.version                             対象の Fluent Bit バージョン
+//   data/fluent-bit-<version>-<platform>.plugins.json   `fluent-bit -J` の出力（プロパティの存在と型の正）
+//   data/fluent-bit-<version>-<platform>.probe.json     `--dry-run` で調べた挙動（scripts/probe-fluent-bit.mjs）
+//     <platform> は linux / windows など。プラグインの構成が OS で異なるため、全 OS 分を合わせて
+//     1 つのスキーマにする（一部の OS にしかないプラグイン・プロパティは説明にその旨を書く）
 //   data/overrides.ja.json                   日本語の説明・補完候補・必須項目（手書き）
 // 出力:
 //   fluent-bit.schema.json
 
-import { readFileSync, writeFileSync } from 'node:fs';
+import { readFileSync, writeFileSync, readdirSync } from 'node:fs';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
 
@@ -19,14 +21,81 @@ const ROOT = join(dirname(fileURLToPath(import.meta.url)), '..');
 const readJson = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 
 const VERSION = readFileSync(join(ROOT, 'data', 'fluent-bit.version'), 'utf8').trim();
-const PLUGINS = readJson(`data/fluent-bit-${VERSION}.plugins.json`);
-const PROBE = readJson(`data/fluent-bit-${VERSION}.probe.json`);
 const OV = readJson('data/overrides.ja.json');
 const OUT = join(ROOT, 'fluent-bit.schema.json');
 const SCHEMA_ID = 'https://raw.githubusercontent.com/Max0n-1027/fluent-bit-schema/main/fluent-bit.schema.json';
 
 const warnings = [];
 const warn = (msg) => { if (!warnings.includes(msg)) warnings.push(msg); };
+
+// ---------------------------------------------------------------------------
+// OS ごとのデータを読み、プラグイン定義を合わせる
+// ---------------------------------------------------------------------------
+
+const KINDS = ['inputs', 'filters', 'outputs', 'processors', 'customs'];
+const PLATFORM_LABEL = { linux: 'Linux', windows: 'Windows', macos: 'macOS' };
+const DATA_FILE = new RegExp(`^fluent-bit-${VERSION.replace(/\./g, '\\.')}-([a-z0-9]+)\\.plugins\\.json$`);
+const PLATFORMS = readdirSync(join(ROOT, 'data')).map((f) => DATA_FILE.exec(f)?.[1]).filter(Boolean).sort();
+if (PLATFORMS.length === 0) throw new Error(`data/fluent-bit-${VERSION}-<platform>.plugins.json がない（npm run probe で作成）`);
+const DATA = Object.fromEntries(PLATFORMS.map((pf) => [pf, {
+  plugins: readJson(`data/fluent-bit-${VERSION}-${pf}.plugins.json`),
+  probe: readJson(`data/fluent-bit-${VERSION}-${pf}.probe.json`),
+}]));
+
+/** 一部の OS にしかないものに付ける注記。全 OS にあれば空文字 */
+function platformNote(platforms, among = PLATFORMS) {
+  const list = among.filter((pf) => platforms.has(pf));
+  return list.length < among.length ? `（${list.map((pf) => PLATFORM_LABEL[pf] ?? pf).join(' / ')} のみ）` : '';
+}
+
+/**
+ * 全 OS のプラグイン定義を合わせる。
+ * 返す各プラグインは -J と同じ形（name, description, properties: {group: options[]}）に
+ * platforms（そのプラグインがある OS）と keyPlatforms（プロパティ名 → それがある OS）を加えたもの。
+ */
+function mergePlugins(kind) {
+  const byName = new Map();
+  for (const pf of PLATFORMS) {
+    for (const p of DATA[pf].plugins[kind] ?? []) {
+      let m = byName.get(p.name);
+      if (!m) {
+        m = { name: p.name, description: p.description, properties: {}, platforms: new Set(), keyPlatforms: new Map(), types: new Map() };
+        byName.set(p.name, m);
+      }
+      m.platforms.add(pf);
+      for (const [group, opts] of Object.entries(p.properties ?? {})) {
+        const dst = (m.properties[group] ??= []);
+        for (const o of opts) {
+          const key = o.name.toLowerCase();
+          if (!m.keyPlatforms.has(key)) m.keyPlatforms.set(key, new Set());
+          m.keyPlatforms.get(key).add(pf);
+          if (m.types.has(key) && m.types.get(key) !== o.type) warn(`${kind}/${p.name}.${key}: OS によって型が違う (${m.types.get(key)} / ${o.type})`);
+          m.types.set(key, o.type);
+          if (!dst.some((x) => x.name.toLowerCase() === key)) dst.push(o);
+        }
+      }
+    }
+  }
+  return [...byName.values()].sort((a, b) => a.name.localeCompare(b.name));
+}
+
+const PLUGINS = Object.fromEntries(KINDS.map((kind) => [kind, mergePlugins(kind)]));
+
+/** 未知のプロパティを拒否するか（そのプラグインがあるすべての OS で拒否する場合のみ） */
+function isStrict(kind, plugin) {
+  const results = [...plugin.platforms].map((pf) => DATA[pf].probe.strict[kind]?.includes(plugin.name) ?? false);
+  if (new Set(results).size > 1) warn(`${kind}/${plugin.name}: 未知のプロパティの扱いが OS によって違う`);
+  return results.every(Boolean);
+}
+
+/** リストで複数指定できるプロパティ（いずれかの OS で可能なもの） */
+function multiOf(kind, name) {
+  const lists = PLATFORMS.filter((pf) => DATA[pf].plugins[kind]?.some((p) => p.name === name))
+    .map((pf) => DATA[pf].probe.multi[kind]?.[name] ?? []);
+  const union = [...new Set(lists.flat())];
+  if (lists.some((l) => l.length !== union.length)) warn(`${kind}/${name}: 複数指定できるプロパティが OS によって違う`);
+  return union;
+}
 
 // ---------------------------------------------------------------------------
 // ソースコード (v5.2.1) から確認したキー一覧
@@ -74,10 +143,6 @@ const EXCLUDE_SHARED = Object.fromEntries(Object.entries(TLS_ALLOWED).map(([kind
   test: (key) => /^tls(\.|$)/.test(key) && !allowed.has(key),
 }]));
 
-// Linux 版の -J に含まれない Windows 専用プラグイン（名前の補完のみ。プロパティは検査しない）
-const WINDOWS_ONLY = {
-  inputs: ['winlog', 'winevtlog', 'winstat', 'windows_exporter_metrics'],
-};
 
 // ---------------------------------------------------------------------------
 // 値の型
@@ -87,7 +152,7 @@ const ref = (name) => ({ $ref: `#/definitions/${name}` });
 
 /** 大文字小文字を区別しない完全一致の正規表現（ECMA-262 にはインラインの i フラグがないため） */
 function ciPattern(values) {
-  const esc = (ch) => (/[a-z]/i.test(ch) ? `[${ch.toLowerCase()}${ch.toUpperCase()}]` : ch.replace(/[.*+?^${}()|[\]\\/-]/g, '\\$&'));
+  const esc = (ch) => (/[a-z]/i.test(ch) ? `[${ch.toLowerCase()}${ch.toUpperCase()}]` : ch.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'));
   return `^\\s*(?:${values.map((v) => [...String(v)].map(esc).join('')).join('|')})\\s*$`;
 }
 
@@ -252,6 +317,16 @@ const UPPERCASE_PASSTHROUGH = { '[A-Z]': true };
 
 const optionsOf = (plugin) => Object.entries(plugin.properties ?? {});
 
+/**
+ * プロパティの OS 注記。-J にはどの OS でも tls.windows.* が出るが、実際に使えるのは Windows 版だけ
+ * @param {Set<string>} platforms そのプロパティが -J に出る OS
+ * @param {string[]} among        比較対象の OS（プラグインがある OS）
+ */
+function keyNote(key, platforms, among = PLATFORMS) {
+  if (/(^|\.)windows\./.test(key)) return among.length === 1 && among[0] === 'windows' ? '' : '（Windows のみ）';
+  return platformNote(platforms ?? new Set(among), among);
+}
+
 function pluginKeyInfo(plugin) {
   // 名前 → { type, description, default, group }（最初に現れたものを採用）
   const info = new Map();
@@ -272,10 +347,10 @@ function buildKind(kind, { label, extraBaseProps = {}, extraAllowed = () => [], 
   const list = PLUGINS[kind] ?? [];
   const ovCommon = OV.common[kind] ?? {};
   const ovPlugins = OV.plugins[kind] ?? {};
-  const strict = new Set(PROBE.strict[kind] ?? []);
 
   // 共通プロパティ = 各プラグインの options 以外のグループ（global_options / networking / network_tls）
   const shared = new Map();
+  const sharedPlatforms = new Map();
   for (const p of list) {
     for (const [group, opts] of optionsOf(p)) {
       if (group === 'options') continue;
@@ -283,6 +358,8 @@ function buildKind(kind, { label, extraBaseProps = {}, extraAllowed = () => [], 
         const key = o.name.toLowerCase();
         if (EXCLUDE_SHARED[kind]?.test(key)) continue;
         if (!shared.has(key)) shared.set(key, o);
+        if (!sharedPlatforms.has(key)) sharedPlatforms.set(key, new Set());
+        for (const pf of p.keyPlatforms.get(key)) sharedPlatforms.get(key).add(pf);
       }
     }
   }
@@ -293,10 +370,9 @@ function buildKind(kind, { label, extraBaseProps = {}, extraAllowed = () => [], 
     let base = fromFluentBitType(o.type);
     if (key === 'log_level') base = ref('logLevel');
     if (key === 'storage.type') base = ref('storageType');
-    const windowsOnly = /(^|\.)windows\./.test(key) ? '（Windows のみ）' : '';
     baseProps[key] = property({
       base,
-      description: windowsOnly + (ov.description ?? o.description),
+      description: keyNote(key, sharedPlatforms.get(key)) + (ov.description ?? o.description),
       default: o.default ?? undefined,
       enumValues: ov.enum,
       deprecated: o.type === 'deprecated',
@@ -304,7 +380,7 @@ function buildKind(kind, { label, extraBaseProps = {}, extraAllowed = () => [], 
   }
   Object.assign(baseProps, extraBaseProps);
 
-  const names = [...list.map((p) => p.name), ...(WINDOWS_ONLY[kind] ?? [])].sort();
+  const names = list.map((p) => p.name).sort();
   baseProps.name = {
     description: `${label}プラグイン名（候補以外の外部プラグイン名も可）`,
     type: 'string',
@@ -316,14 +392,19 @@ function buildKind(kind, { label, extraBaseProps = {}, extraAllowed = () => [], 
     const info = pluginKeyInfo(p);
     const ovp = ovPlugins[p.name] ?? {};
     const multi = new Set(multiFor(p.name));
-    const then = { description: ovp.description ?? p.description, properties: { name: true }, patternProperties: { ...UPPERCASE_PASSTHROUGH } };
+    const then = {
+      description: platformNote(p.platforms) + (ovp.description ?? p.description),
+      properties: { name: true },
+      patternProperties: { ...UPPERCASE_PASSTHROUGH },
+    };
+    const pluginPlatforms = PLATFORMS.filter((pf) => p.platforms.has(pf));
     const typeConflicts = [];
 
     for (const [key, o] of info) {
       if (EXCLUDE_SHARED[kind]?.test(key)) continue;
       if (o.type === 'prefixed string') {
         then.patternProperties[`^${key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}`] = property({
-          base: ref('text'), description: o.description,
+          base: ref('text'), description: keyNote(key, p.keyPlatforms.get(key), pluginPlatforms) + o.description,
         });
         continue;
       }
@@ -335,7 +416,7 @@ function buildKind(kind, { label, extraBaseProps = {}, extraAllowed = () => [], 
       const ov = ovp.properties?.[key] ?? {};
       then.properties[key] = property({
         base: fromFluentBitType(o.type),
-        description: ov.description ?? o.description,
+        description: keyNote(key, p.keyPlatforms.get(key), pluginPlatforms) + (ov.description ?? o.description),
         default: o.default ?? undefined,
         enumValues: ov.enum,
         strictEnum: ov.strictEnum,
@@ -350,7 +431,7 @@ function buildKind(kind, { label, extraBaseProps = {}, extraAllowed = () => [], 
       if (!info.has(key)) warn(`overrides: ${kind}/${p.name}.${key} は Fluent Bit ${VERSION} に存在しないため無視`);
     }
 
-    if (strict.has(p.name)) then.additionalProperties = false;
+    if (isStrict(kind, p)) then.additionalProperties = false;
     const required = (ovp.required ?? []).filter((key) => {
       const o = info.get(key);
       if (!o) { warn(`overrides: required ${kind}/${p.name}.${key} が存在しない`); return false; }
@@ -434,7 +515,7 @@ function buildDefinitions() {
     label: 'フィルター',
     extraBaseProps: { condition: conditionProp },
     extraAllowed: () => ['condition'],
-    multiFor: (name) => PROBE.multi.filters?.[name] ?? [],
+    multiFor: (name) => multiOf('filters', name),
   });
   const processorNames = [
     ...(PLUGINS.processors ?? []).map((p) => p.name),
@@ -475,7 +556,7 @@ function buildDefinitions() {
       'processors',
       ...([...info.keys()].some((k) => k.startsWith('http_server.')) ? Object.keys(httpServerOauth) : []),
     ],
-    multiFor: (name) => PROBE.multi.inputs?.[name] ?? [],
+    multiFor: (name) => multiOf('inputs', name),
   });
   const outputExtra = Object.fromEntries(
     OUTPUT_GENERIC_EXTRA.map((key) => {
@@ -485,19 +566,19 @@ function buildDefinitions() {
   );
   defs.filter = buildKind('filters', {
     label: 'フィルター',
-    multiFor: (name) => PROBE.multi.filters?.[name] ?? [],
+    multiFor: (name) => multiOf('filters', name),
     requireMatch: true,
   });
   defs.output = buildKind('outputs', {
     label: '出力',
     extraBaseProps: { processors: ref('processors'), ...outputExtra },
     extraAllowed: () => ['processors', ...OUTPUT_GENERIC_EXTRA],
-    multiFor: (name) => PROBE.multi.outputs?.[name] ?? [],
+    multiFor: (name) => multiOf('outputs', name),
     requireMatch: true,
   });
   defs.custom = buildKind('customs', {
     label: 'カスタム',
-    multiFor: (name) => PROBE.multi.customs?.[name] ?? [],
+    multiFor: (name) => multiOf('customs', name),
   });
 
   defs.pipeline = {
@@ -710,7 +791,7 @@ function build() {
     $schema: 'http://json-schema.org/draft-07/schema#',
     $id: SCHEMA_ID,
     title: 'Fluent Bit YAML configuration',
-    description: `Fluent Bit ${VERSION} の YAML 形式設定ファイル（メイン設定・パーサー定義・upstream 定義）用スキーマ。fluent-bit -J の出力から生成`,
+    description: `Fluent Bit ${VERSION} の YAML 形式設定ファイル（メイン設定・パーサー定義・upstream 定義）用スキーマ。${PLATFORMS.map((pf) => PLATFORM_LABEL[pf] ?? pf).join(" / ")} 版の fluent-bit -J の出力から生成`,
     type: 'object',
     additionalProperties: false,
     patternProperties: { ...UPPERCASE_PASSTHROUGH },

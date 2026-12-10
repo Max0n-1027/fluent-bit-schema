@@ -1,6 +1,7 @@
 env:
   - name: API_TOKEN
-    uri: file:///etc/hostname
+    # 相対パスは fluent-bit を起動したディレクトリが基準（examples/ で実行する想定）
+    uri: file://files/api-token.txt
     refresh_interval: 60
   - name: REGION
     value: ap-northeast-1

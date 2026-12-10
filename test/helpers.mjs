@@ -1,4 +1,4 @@
-import { readFileSync, readdirSync } from 'node:fs';
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { spawn } from 'node:child_process';
 import { join, dirname } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -10,8 +10,38 @@ export const readJson = (p) => JSON.parse(readFileSync(join(ROOT, p), 'utf8'));
 
 export const VERSION = readFileSync(join(ROOT, 'data', 'fluent-bit.version'), 'utf8').trim();
 export const SCHEMA = readJson('fluent-bit.schema.json');
-export const PLUGINS = readJson(`data/fluent-bit-${VERSION}.plugins.json`);
 export const OVERRIDES = readJson('data/overrides.ja.json');
+
+// プラグインの構成は OS で異なるため、data/ には OS ごとの `fluent-bit -J` の出力がある
+const pluginsFile = (pf) => `data/fluent-bit-${VERSION}-${pf}.plugins.json`;
+export const PLATFORMS = readdirSync(join(ROOT, 'data'))
+  .map((f) => new RegExp(`^fluent-bit-${VERSION.replace(/\./g, '\\.')}-([a-z0-9]+)\\.plugins\\.json$`).exec(f)?.[1])
+  .filter(Boolean).sort();
+export const PLUGINS_BY_PLATFORM = Object.fromEntries(PLATFORMS.map((pf) => [pf, readJson(pluginsFile(pf))]));
+
+/** テストを実行している OS（＝ FLUENT_BIT で実行する Fluent Bit の OS）。FLUENT_BIT_PLATFORM で上書き可 */
+export const PLATFORM = process.env.FLUENT_BIT_PLATFORM
+  || ({ win32: 'windows', darwin: 'macos' }[process.platform] ?? process.platform);
+/** 実行中の OS の `fluent-bit -J` の出力（データがない OS では null） */
+export const PLUGINS = existsSync(join(ROOT, pluginsFile(PLATFORM))) ? PLUGINS_BY_PLATFORM[PLATFORM] : null;
+
+const keysOf = (plugin) => new Set(Object.values(plugin?.properties ?? {}).flat().map((o) => o.name.toLowerCase()));
+
+/**
+ * 実行中の OS の Fluent Bit では使えないプロパティか。
+ * 他の OS の -J にだけ出るもの（tail の inotify_watcher など）と、-J にはどの OS でも出るが
+ * Windows 版でしか使えない *.windows.*（tls.windows.certstore_name など）
+ */
+export function isForeignKey(kind, pluginName, key) {
+  if (/(^|\.)windows\./.test(key) && PLATFORM !== 'windows') return true;
+  const here = keysOf(PLUGINS?.[kind]?.find((p) => p.name === pluginName));
+  if (here.has(key)) return false;
+  return PLATFORMS.some((pf) => pf !== PLATFORM
+    && keysOf(PLUGINS_BY_PLATFORM[pf][kind]?.find((p) => p.name === pluginName)).has(key));
+}
+
+/** 実行中の OS の Fluent Bit にあるプラグインか */
+export const hasPlugin = (kind, name) => (PLUGINS?.[kind] ?? []).some((p) => p.name === name);
 
 export function compileSchema(options = {}) {
   const ajv = new Ajv({ allErrors: true, strict: false, ...options });
@@ -26,10 +56,13 @@ export function parseYamlVariants(text) {
   ];
 }
 
+export const EXAMPLES_DIR = join(ROOT, 'examples');
+
 /**
  * examples/<kind>/*.yaml を読み、先頭コメントのメタ情報を返す。
  *   # expect-error: <instancePath の前方一致。ルートは (root)>
  *   # fluent-bit: dry-run-error | runtime-error | accepted | not-checked
+ *   # platform: linux | windows   （その OS の Fluent Bit でだけ実機確認する。スキーマの検証は常に行う）
  */
 export function loadExamples(kind) {
   const dir = join(ROOT, 'examples', kind);
@@ -40,7 +73,7 @@ export function loadExamples(kind) {
       const path = join(dir, file);
       const text = readFileSync(path, 'utf8');
       const meta = {};
-      for (const m of text.matchAll(/^#\s*(expect-error|fluent-bit):\s*(\S+)/gm)) meta[m[1]] = m[2];
+      for (const m of text.matchAll(/^#\s*(expect-error|fluent-bit|platform):\s*(\S+)/gm)) meta[m[1]] = m[2];
       return { file, path, text, meta };
     });
 }
@@ -75,7 +108,7 @@ export function runFluentBit(args, { timeoutMs = 20000, cwd } = {}) {
 export const dryRun = (file, opts) => runFluentBit(['-c', file, '--dry-run'], opts);
 
 /** 起動して ms ミリ秒動かし、出力された [error] 行を返す */
-export const startBriefly = (file, ms = 2500) => runFluentBit(['-c', file], { timeoutMs: ms });
+export const startBriefly = (file, ms = 2500, opts = {}) => runFluentBit(['-c', file], { ...opts, timeoutMs: ms });
 
 /** 並列数を制限して実行する */
 export async function pool(items, size, fn) {
